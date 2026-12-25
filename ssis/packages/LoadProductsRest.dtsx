@@ -1,115 +1,881 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0"?>
 <DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
-  DTS:refId="Package" DTS:ExecutableType="Microsoft.Package" DTS:ObjectName="LoadProductsRest">
-  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
-  <DTS:Property DTS:Name="Description">Paged JSON product master + changes feed into stg.products_raw with row_hash.</DTS:Property>
-
-  <DTS:PackageParameters>
-    <DTS:PackageParameter DTS:ObjectName="BatchId" DTS:DataType="8">
-      <DTS:Property DTS:Name="Value">0</DTS:Property>
-    </DTS:PackageParameter>
-  </DTS:PackageParameters>
-
-  <DTS:Variables>
-    <DTS:Variable DTS:Namespace="User" DTS:ObjectName="LandingPath" DTS:DataType="8">
-      <DTS:Property DTS:Name="Value">data/landing/</DTS:Property>
-    </DTS:Variable>
-    <DTS:Variable DTS:Namespace="User" DTS:ObjectName="ProductApiUrl" DTS:DataType="8">
-      <DTS:Property DTS:Name="Value">http://127.0.0.1:8099</DTS:Property>
-    </DTS:Variable>
-    <DTS:Variable DTS:Namespace="User" DTS:ObjectName="UseLiveApi" DTS:DataType="11">
-      <DTS:Property DTS:Name="Value">False</DTS:Property>
-    </DTS:Variable>
-  </DTS:Variables>
-
+  DTS:refId="Package"
+  DTS:CreationDate="12/25/2026 7:30:18 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="build"
+  DTS:CreatorName="RetailMart"
+  DTS:Description="Product master and change feed (JSON) into stg.products_raw"
+  DTS:DTSID="{953D419B-998D-4103-B5E4-AE497CF0A432}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="LoadProductsRest"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{4CCA1BBB-D7B1-41E2-BEC5-C6D25160E914}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
-    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[RetailMart]"
-      DTS:CreationName="OLEDB" DTS:ObjectName="RetailMart">
-      <DTS:Property DTS:Name="ConnectionString">RetailMart</DTS:Property>
-    </DTS:ConnectionManager>
-    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[ProductApi]"
-      DTS:CreationName="HTTP" DTS:ObjectName="ProductApi">
-      <DTS:Property DTS:Name="ConnectionStringExpression">@[User::ProductApiUrl]</DTS:Property>
-      <DTS:Property DTS:Name="UseSecureConnection">False</DTS:Property>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[RetailMart]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{BC3DAC87-8B8F-4ECB-A860-F5CF97EC456C}"
+      DTS:ObjectName="RetailMart">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[$Project::WarehouseConnection]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=RetailMart;Provider=MSOLEDBSQL;Integrated Security=SSPI;" />
+      </DTS:ObjectData>
     </DTS:ConnectionManager>
   </DTS:ConnectionManagers>
-
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{1351DD01-665C-4040-9531-A1C1EB420942}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="CurrentFile">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\w\repo\data\landing\products_page_001.json</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{7289DBF4-0110-4A2B-A8B0-01B2160926D0}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="&quot; SELECT p.sku, p.name, p.category, p.subcategory, p.brand, p.list_price, p.is_active,     CAST(COALESCE(p.effective_date, '2024-01-01') AS DATE) AS effective_date,     CONVERT(CHAR(64), HASHBYTES('SHA2_256', CONCAT_WS('|', TRIM(p.name), TRIM(p.category), TRIM(p.subcategory),         TRIM(p.brand), p.list_price, p.is_active)), 2) AS row_hash FROM OPENROWSET(BULK '&quot; + @[User::CurrentFile] + &quot;', SINGLE_CLOB) AS f CROSS APPLY OPENJSON(COALESCE(JSON_QUERY(f.BulkColumn, '$.items'), JSON_QUERY(f.BulkColumn, '$.changes'))) WITH (     sku VARCHAR(50), name VARCHAR(200), category VARCHAR(100), subcategory VARCHAR(100), brand VARCHAR(100),     list_price VARCHAR(50), is_active VARCHAR(10), effective_date VARCHAR(50)) AS p&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ProductSql">
+      <DTS:VariableValue
+        DTS:DataType="8"> SELECT p.sku, p.name, p.category, p.subcategory, p.brand, p.list_price, p.is_active,     CAST(COALESCE(p.effective_date, '2024-01-01') AS DATE) AS effective_date,     CONVERT(CHAR(64), HASHBYTES('SHA2_256', CONCAT_WS('|', TRIM(p.name), TRIM(p.category), TRIM(p.subcategory),         TRIM(p.brand), p.list_price, p.is_active)), 2) AS row_hash FROM OPENROWSET(BULK 'C:\w\repo\data\landing\products_page_001.json', SINGLE_CLOB) AS f CROSS APPLY OPENJSON(COALESCE(JSON_QUERY(f.BulkColumn, '$.items'), JSON_QUERY(f.BulkColumn, '$.changes'))) WITH (     sku VARCHAR(50), name VARCHAR(200), category VARCHAR(100), subcategory VARCHAR(100), brand VARCHAR(100),     list_price VARCHAR(50), is_active VARCHAR(10), effective_date VARCHAR(50)) AS p</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
   <DTS:Executables>
-    <DTS:Executable DTS:refId="Package\Load Products Data Flow"
-      DTS:ExecutableType="Microsoft.Pipeline" DTS:ObjectName="Load Products Data Flow">
+    <DTS:Executable
+      DTS:refId="Package\Close batch"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{7BDB7127-A1A9-42A3-8AC0-8AAFE5AF9782}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Close batch"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"DECLARE @b BIGINT=" + (DT_WSTR,20)@[$Project::BatchId] + ", @ok BIGINT, @bad BIGINT, @all BIGINT; SELECT @ok=COUNT_BIG(*) FROM stg.products_raw WHERE batch_id=@b; SELECT @bad=COUNT_BIG(*) FROM audit.failed_rows WHERE batch_id=@b AND package_name='LoadProductsRest'; SET @all=@ok+@bad; EXEC audit.sp_end_batch @batch_id=@b, @package_name='LoadProductsRest', @status='SUCCESS', @rows_read=@all, @rows_inserted=@ok, @rows_rejected=@bad"</DTS:PropertyExpression>
       <DTS:ObjectData>
-        <pipeline:Pipeline xmlns:pipeline="www.microsoft.com/SqlServer/Dts">
-          <pipeline:components>
-            <pipeline:component refId="srcPages" name="Paged Product JSON Source"
-              componentClassID="Microsoft.JsonSource" connectionManager="ProductApi">
-              <pipeline:properties>
-                <pipeline:property name="pathExpression">@[User::LandingPath] + "products_page_*.json"</pipeline:property>
-                <pipeline:property name="jsonRoot">items</pipeline:property>
-                <pipeline:property name="defaultEffectiveDate">2024-01-01</pipeline:property>
-                <pipeline:property name="useLiveApi">false</pipeline:property>
-                <pipeline:property name="apiPath">/products?page=1</pipeline:property>
-              </pipeline:properties>
-              <pipeline:outputs>
-                <pipeline:output refId="srcPages.Output" name="Output" />
-                <pipeline:output refId="srcPages.Error" name="Error" isErrorOutput="True" />
-              </pipeline:outputs>
-            </pipeline:component>
-
-            <pipeline:component refId="srcChanges" name="Product Changes JSON Source"
-              componentClassID="Microsoft.JsonSource" connectionManager="ProductApi">
-              <pipeline:properties>
-                <pipeline:property name="pathExpression">@[User::LandingPath] + "product_changes.json"</pipeline:property>
-                <pipeline:property name="jsonRoot">changes</pipeline:property>
-                <pipeline:property name="useLiveApi">false</pipeline:property>
-                <pipeline:property name="apiPath">/products/changes?since=2024-01-01</pipeline:property>
-              </pipeline:properties>
-              <pipeline:outputs>
-                <pipeline:output refId="srcChanges.Output" name="Output" />
-                <pipeline:output refId="srcChanges.Error" name="Error" isErrorOutput="True" />
-              </pipeline:outputs>
-            </pipeline:component>
-
-            <pipeline:component refId="dcProducts" name="Derived Column row_hash"
-              componentClassID="Microsoft.DerivedColumn">
-              <pipeline:derivedColumns>
-                <pipeline:derivedColumn name="list_price" expression="(DT_STR,20)[list_price]" />
-                <pipeline:derivedColumn name="is_active" expression="(DT_STR,10)[is_active]" />
-                <pipeline:derivedColumn name="effective_date" expression="(DT_DBDATE)[effective_date]" />
-                <pipeline:derivedColumn name="row_hash" expression="ROW_HASH(TRIM([name]), TRIM([category]), TRIM([subcategory]), TRIM([brand]), (DT_STR,20)[list_price], (DT_STR,10)[is_active])" />
-              </pipeline:derivedColumns>
-              <pipeline:outputs>
-                <pipeline:output refId="dcProducts.Output" name="Output" />
-                <pipeline:output refId="dcProducts.Error" name="Error" isErrorOutput="True" />
-              </pipeline:outputs>
-            </pipeline:component>
-
-            <pipeline:component refId="destStgProducts" name="OLE DB Destination stg.products_raw"
-              componentClassID="Microsoft.OleDbDestination" connectionManager="RetailMart">
-              <pipeline:properties>
-                <pipeline:property name="tableName">stg.products_raw</pipeline:property>
-              </pipeline:properties>
-              <pipeline:outputs />
-            </pipeline:component>
-
-            <pipeline:component refId="destFailedProducts" name="OLE DB Destination audit.failed_rows"
-              componentClassID="Microsoft.OleDbDestination" connectionManager="RetailMart">
-              <pipeline:properties>
-                <pipeline:property name="tableName">audit.failed_rows</pipeline:property>
-              </pipeline:properties>
-              <pipeline:outputs />
-            </pipeline:component>
-          </pipeline:components>
-
-          <pipeline:paths>
-            <pipeline:path refId="r1" start="srcPages" end="dcProducts" startOutput="Output" endInput="Input" />
-            <pipeline:path refId="r2" start="srcChanges" end="dcProducts" startOutput="Output" endInput="Input" />
-            <pipeline:path refId="r3" start="dcProducts" end="destStgProducts" startOutput="Output" endInput="Input" />
-            <pipeline:path refId="r4" start="dcProducts" end="destFailedProducts" startOutput="Error" endInput="Input" />
-            <pipeline:path refId="r5" start="srcPages" end="destFailedProducts" startOutput="Error" endInput="Input" />
-            <pipeline:path refId="r6" start="srcChanges" end="destFailedProducts" startOutput="Error" endInput="Input" />
-          </pipeline:paths>
-        </pipeline:Pipeline>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BC3DAC87-8B8F-4ECB-A860-F5CF97EC456C}"
+          SQLTask:SqlStatementSource="DECLARE @b BIGINT=0, @ok BIGINT, @bad BIGINT, @all BIGINT; SELECT @ok=COUNT_BIG(*) FROM stg.products_raw WHERE batch_id=@b; SELECT @bad=COUNT_BIG(*) FROM audit.failed_rows WHERE batch_id=@b AND package_name='LoadProductsRest'; SET @all=@ok+@bad; EXEC audit.sp_end_batch @batch_id=@b, @package_name='LoadProductsRest', @status='SUCCESS', @rows_read=@all, @rows_inserted=@ok, @rows_rejected=@bad" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\For each file"
+      DTS:CreationName="STOCK:FOREACHLOOP"
+      DTS:DTSID="{F2F5D331-6F60-4F35-A7FC-4489D11A4293}"
+      DTS:ExecutableType="STOCK:FOREACHLOOP"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="For each file">
+      <DTS:ForEachEnumerator
+        DTS:CreationName="Microsoft.ForEachFileEnumerator"
+        DTS:DTSID="{F9D5BD27-A605-45FF-BCFF-B589E1787454}"
+        DTS:ObjectName="{F9D5BD27-A605-45FF-BCFF-B589E1787454}">
+        <DTS:PropertyExpression
+          DTS:Name="Directory">@[$Project::LandingPath]</DTS:PropertyExpression>
+        <DTS:ObjectData>
+          <ForEachFileEnumeratorProperties>
+            <FEFEProperty
+              Folder="C:\w\repo\data\landing" />
+            <FEFEProperty
+              FileSpec="product*.json" />
+            <FEFEProperty
+              FileNameRetrievalType="0" />
+            <FEFEProperty
+              Recurse="0" />
+          </ForEachFileEnumeratorProperties>
+        </DTS:ObjectData>
+      </DTS:ForEachEnumerator>
+      <DTS:Variables />
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package\For each file\Load staging table"
+          DTS:CreationName="Microsoft.Pipeline"
+          DTS:DTSID="{A047D11A-9FEA-4EAF-9B9F-9B7EA65169E3}"
+          DTS:ExecutableType="Microsoft.Pipeline"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Load staging table"
+          DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <pipeline
+              version="1">
+              <components>
+                <component
+                  refId="Package\For each file\Load staging table\Add batch and file"
+                  componentClassID="Microsoft.DerivedColumn"
+                  contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+                  description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+                  name="Add batch and file"
+                  usesDispositions="true">
+                  <inputs>
+                    <input
+                      refId="Package\For each file\Load staging table\Add batch and file.Inputs[Derived Column Input]"
+                      description="Input to the Derived Column Transformation"
+                      name="Derived Column Input">
+                      <externalMetadataColumns />
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output]"
+                      description="Default Output of the Derived Column Transformation"
+                      exclusionGroup="1"
+                      name="Derived Column Output"
+                      synchronousInputId="Package\For each file\Load staging table\Add batch and file.Inputs[Derived Column Input]">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[batch_id]"
+                          dataType="i8"
+                          errorRowDisposition="FailComponent"
+                          lineageId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[batch_id]"
+                          name="batch_id"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              name="Expression">@[$Project::BatchId]</property>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              name="FriendlyExpression">@[$Project::BatchId]</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[source_file]"
+                          dataType="wstr"
+                          errorRowDisposition="FailComponent"
+                          length="260"
+                          lineageId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[source_file]"
+                          name="source_file"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              name="Expression">(DT_WSTR,260)(RIGHT(@[User::CurrentFile], FINDSTRING(REVERSE(@[User::CurrentFile]), "\\", 1) - 1))</property>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              name="FriendlyExpression">(DT_WSTR,260)(RIGHT(@[User::CurrentFile], FINDSTRING(REVERSE(@[User::CurrentFile]), "\\", 1) - 1))</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[is_valid]"
+                          dataType="bool"
+                          errorRowDisposition="FailComponent"
+                          lineageId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[is_valid]"
+                          name="is_valid"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              name="Expression">(DT_BOOL)1</property>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              name="FriendlyExpression">(DT_BOOL)1</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Error Output]"
+                      description="Error Output of the Derived Column Transformation"
+                      exclusionGroup="1"
+                      isErrorOut="true"
+                      name="Derived Column Error Output"
+                      synchronousInputId="Package\For each file\Load staging table\Add batch and file.Inputs[Derived Column Input]">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          lineageId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          lineageId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\For each file\Load staging table\Insert into products_raw"
+                  componentClassID="Microsoft.OLEDBDestination"
+                  contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4"
+                  description="OLE DB Destination"
+                  name="Insert into products_raw"
+                  usesDispositions="true"
+                  version="4">
+                  <properties>
+                    <property
+                      dataType="System.Int32"
+                      description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out."
+                      name="CommandTimeout">0</property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the name of the database object used to open a rowset."
+                      name="OpenRowset">[stg].[products_raw]</property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the variable that contains the name of the database object used to open a rowset."
+                      name="OpenRowsetVariable"></property>
+                    <property
+                      dataType="System.String"
+                      description="The SQL command to be executed."
+                      name="SqlCommand"
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the column code page to use when code page information is unavailable from the data source."
+                      name="DefaultCodePage">1252</property>
+                    <property
+                      dataType="System.Boolean"
+                      description="Forces the use of the DefaultCodePage property value when describing character data."
+                      name="AlwaysUseDefaultCodePage">false</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the mode used to access the database."
+                      name="AccessMode"
+                      typeConverter="AccessMode">3</property>
+                    <property
+                      dataType="System.Boolean"
+                      description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on."
+                      name="FastLoadKeepIdentity">false</property>
+                    <property
+                      dataType="System.Boolean"
+                      description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on."
+                      name="FastLoadKeepNulls">false</property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies options to be used with fast load.  Applies only if fast load is turned on."
+                      name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on."
+                      name="FastLoadMaxInsertCommitSize">2147483647</property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\For each file\Load staging table\Insert into products_raw.Connections[OleDbConnection]"
+                      connectionManagerID="Package.ConnectionManagers[RetailMart]"
+                      connectionManagerRefId="Package.ConnectionManagers[RetailMart]"
+                      description="The OLE DB runtime connection used to access the database."
+                      name="OleDbConnection" />
+                  </connections>
+                  <inputs>
+                    <input
+                      refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input]"
+                      errorOrTruncationOperation="Insert"
+                      errorRowDisposition="FailComponent"
+                      hasSideEffects="true"
+                      name="OLE DB Destination Input">
+                      <inputColumns>
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[sku]"
+                          cachedCodepage="1252"
+                          cachedDataType="str"
+                          cachedLength="50"
+                          cachedName="sku"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[sku]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[sku]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[name]"
+                          cachedCodepage="1252"
+                          cachedDataType="str"
+                          cachedLength="200"
+                          cachedName="name"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[name]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[name]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[category]"
+                          cachedCodepage="1252"
+                          cachedDataType="str"
+                          cachedLength="100"
+                          cachedName="category"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[category]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[category]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[subcategory]"
+                          cachedCodepage="1252"
+                          cachedDataType="str"
+                          cachedLength="100"
+                          cachedName="subcategory"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[subcategory]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[subcategory]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[brand]"
+                          cachedCodepage="1252"
+                          cachedDataType="str"
+                          cachedLength="100"
+                          cachedName="brand"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[brand]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[brand]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[list_price]"
+                          cachedCodepage="1252"
+                          cachedDataType="str"
+                          cachedLength="50"
+                          cachedName="list_price"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[list_price]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[list_price]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[is_active]"
+                          cachedCodepage="1252"
+                          cachedDataType="str"
+                          cachedLength="10"
+                          cachedName="is_active"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[is_active]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[is_active]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[effective_date]"
+                          cachedDataType="dbDate"
+                          cachedName="effective_date"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[effective_date]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[effective_date]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[row_hash]"
+                          cachedCodepage="1252"
+                          cachedDataType="str"
+                          cachedLength="64"
+                          cachedName="row_hash"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[row_hash]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[row_hash]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[batch_id]"
+                          cachedDataType="i8"
+                          cachedName="batch_id"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                          lineageId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[batch_id]" />
+                        <inputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].Columns[source_file]"
+                          cachedDataType="wstr"
+                          cachedLength="260"
+                          cachedName="source_file"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[source_file]"
+                          lineageId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[source_file]" />
+                      </inputColumns>
+                      <externalMetadataColumns
+                        isUsed="True">
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[product_raw_id]"
+                          dataType="i8"
+                          name="product_raw_id" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                          dataType="i8"
+                          name="batch_id" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[source_file]"
+                          dataType="wstr"
+                          length="260"
+                          name="source_file" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[row_num]"
+                          dataType="i4"
+                          name="row_num" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[sku]"
+                          codePage="1252"
+                          dataType="str"
+                          length="50"
+                          name="sku" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[name]"
+                          codePage="1252"
+                          dataType="str"
+                          length="200"
+                          name="name" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[category]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          name="category" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[subcategory]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          name="subcategory" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[brand]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          name="brand" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[list_price]"
+                          codePage="1252"
+                          dataType="str"
+                          length="50"
+                          name="list_price" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[is_active]"
+                          codePage="1252"
+                          dataType="str"
+                          length="10"
+                          name="is_active" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[effective_date]"
+                          dataType="dbDate"
+                          name="effective_date" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[row_hash]"
+                          codePage="1252"
+                          dataType="str"
+                          length="64"
+                          name="row_hash" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input].ExternalColumns[load_ts]"
+                          dataType="dbTimeStamp2"
+                          name="load_ts"
+                          scale="3" />
+                      </externalMetadataColumns>
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\For each file\Load staging table\Insert into products_raw.Outputs[OLE DB Destination Error Output]"
+                      exclusionGroup="1"
+                      isErrorOut="true"
+                      name="OLE DB Destination Error Output"
+                      synchronousInputId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input]">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          lineageId="Package\For each file\Load staging table\Insert into products_raw.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Insert into products_raw.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          lineageId="Package\For each file\Load staging table\Insert into products_raw.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\For each file\Load staging table\Product file"
+                  componentClassID="Microsoft.OLEDBSource"
+                  contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7"
+                  description="OLE DB Source"
+                  name="Product file"
+                  usesDispositions="true"
+                  version="7">
+                  <properties>
+                    <property
+                      dataType="System.Int32"
+                      description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out."
+                      name="CommandTimeout">0</property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the name of the database object used to open a rowset."
+                      name="OpenRowset"></property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the variable that contains the name of the database object used to open a rowset."
+                      name="OpenRowsetVariable"></property>
+                    <property
+                      dataType="System.String"
+                      description="The SQL command to be executed."
+                      name="SqlCommand"
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                    <property
+                      dataType="System.String"
+                      description="The variable that contains the SQL command to be executed."
+                      name="SqlCommandVariable">User::ProductSql</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the column code page to use when code page information is unavailable from the data source."
+                      name="DefaultCodePage">1252</property>
+                    <property
+                      dataType="System.Boolean"
+                      description="Forces the use of the DefaultCodePage property value when describing character data."
+                      name="AlwaysUseDefaultCodePage">false</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the mode used to access the database."
+                      name="AccessMode"
+                      typeConverter="AccessMode">3</property>
+                    <property
+                      dataType="System.String"
+                      description="The mappings between the parameters in the SQL command and variables."
+                      name="ParameterMapping"></property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\For each file\Load staging table\Product file.Connections[OleDbConnection]"
+                      connectionManagerID="Package.ConnectionManagers[RetailMart]"
+                      connectionManagerRefId="Package.ConnectionManagers[RetailMart]"
+                      description="The OLE DB runtime connection used to access the database."
+                      name="OleDbConnection" />
+                  </connections>
+                  <outputs>
+                    <output
+                      refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output]"
+                      name="OLE DB Source Output">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[sku]"
+                          codePage="1252"
+                          dataType="str"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[sku]"
+                          length="50"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[sku]"
+                          name="sku"
+                          truncationRowDisposition="FailComponent" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[name]"
+                          codePage="1252"
+                          dataType="str"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[name]"
+                          length="200"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[name]"
+                          name="name"
+                          truncationRowDisposition="FailComponent" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[category]"
+                          codePage="1252"
+                          dataType="str"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[category]"
+                          length="100"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[category]"
+                          name="category"
+                          truncationRowDisposition="FailComponent" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[subcategory]"
+                          codePage="1252"
+                          dataType="str"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[subcategory]"
+                          length="100"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[subcategory]"
+                          name="subcategory"
+                          truncationRowDisposition="FailComponent" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[brand]"
+                          codePage="1252"
+                          dataType="str"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[brand]"
+                          length="100"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[brand]"
+                          name="brand"
+                          truncationRowDisposition="FailComponent" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[list_price]"
+                          codePage="1252"
+                          dataType="str"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[list_price]"
+                          length="50"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[list_price]"
+                          name="list_price"
+                          truncationRowDisposition="FailComponent" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[is_active]"
+                          codePage="1252"
+                          dataType="str"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[is_active]"
+                          length="10"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[is_active]"
+                          name="is_active"
+                          truncationRowDisposition="FailComponent" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[effective_date]"
+                          dataType="dbDate"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[effective_date]"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[effective_date]"
+                          name="effective_date"
+                          truncationRowDisposition="FailComponent" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[row_hash]"
+                          codePage="1252"
+                          dataType="str"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[row_hash]"
+                          length="64"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].Columns[row_hash]"
+                          name="row_hash"
+                          truncationRowDisposition="FailComponent" />
+                      </outputColumns>
+                      <externalMetadataColumns
+                        isUsed="True">
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[sku]"
+                          codePage="1252"
+                          dataType="str"
+                          length="50"
+                          name="sku" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[name]"
+                          codePage="1252"
+                          dataType="str"
+                          length="200"
+                          name="name" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[category]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          name="category" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[subcategory]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          name="subcategory" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[brand]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          name="brand" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[list_price]"
+                          codePage="1252"
+                          dataType="str"
+                          length="50"
+                          name="list_price" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[is_active]"
+                          codePage="1252"
+                          dataType="str"
+                          length="10"
+                          name="is_active" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[effective_date]"
+                          dataType="dbDate"
+                          name="effective_date" />
+                        <externalMetadataColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output].ExternalColumns[row_hash]"
+                          codePage="1252"
+                          dataType="str"
+                          length="64"
+                          name="row_hash" />
+                      </externalMetadataColumns>
+                    </output>
+                    <output
+                      refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output]"
+                      isErrorOut="true"
+                      name="OLE DB Source Error Output">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[sku]"
+                          codePage="1252"
+                          dataType="str"
+                          length="50"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[sku]"
+                          name="sku" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[name]"
+                          codePage="1252"
+                          dataType="str"
+                          length="200"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[name]"
+                          name="name" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[category]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[category]"
+                          name="category" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[subcategory]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[subcategory]"
+                          name="subcategory" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[brand]"
+                          codePage="1252"
+                          dataType="str"
+                          length="100"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[brand]"
+                          name="brand" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[list_price]"
+                          codePage="1252"
+                          dataType="str"
+                          length="50"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[list_price]"
+                          name="list_price" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[is_active]"
+                          codePage="1252"
+                          dataType="str"
+                          length="10"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[is_active]"
+                          name="is_active" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[effective_date]"
+                          dataType="dbDate"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[effective_date]"
+                          name="effective_date" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[row_hash]"
+                          codePage="1252"
+                          dataType="str"
+                          length="64"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[row_hash]"
+                          name="row_hash" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          lineageId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+              </components>
+              <paths>
+                <path
+                  refId="Package\For each file\Load staging table.Paths[Derived Column Output]"
+                  endId="Package\For each file\Load staging table\Insert into products_raw.Inputs[OLE DB Destination Input]"
+                  name="Derived Column Output"
+                  startId="Package\For each file\Load staging table\Add batch and file.Outputs[Derived Column Output]" />
+                <path
+                  refId="Package\For each file\Load staging table.Paths[OLE DB Source Output]"
+                  endId="Package\For each file\Load staging table\Add batch and file.Inputs[Derived Column Input]"
+                  name="OLE DB Source Output"
+                  startId="Package\For each file\Load staging table\Product file.Outputs[OLE DB Source Output]" />
+              </paths>
+            </pipeline>
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+      <DTS:ForEachVariableMappings>
+        <DTS:ForEachVariableMapping
+          DTS:CreationName=""
+          DTS:DTSID="{3B809376-127B-4759-9306-993B9F1822CB}"
+          DTS:ObjectName="{3B809376-127B-4759-9306-993B9F1822CB}"
+          DTS:ValueIndex="0"
+          DTS:VariableName="User::CurrentFile" />
+      </DTS:ForEachVariableMappings>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Start batch"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{3F8FE7E8-3DA2-4B2D-8FB5-CD4155BBF2B1}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Start batch"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC audit.sp_start_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadProductsRest'"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BC3DAC87-8B8F-4ECB-A860-F5CF97EC456C}"
+          SQLTask:SqlStatementSource="EXEC audit.sp_start_batch @batch_id=0, @package_name='LoadProductsRest'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
       </DTS:ObjectData>
     </DTS:Executable>
   </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{7E74745C-C52B-447C-A457-E6937CB599E5\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{7E74745C-C52B-447C-A457-E6937CB599E5}"
+      DTS:From="Package\Start batch"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{7E74745C-C52B-447C-A457-E6937CB599E5}"
+      DTS:To="Package\For each file" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{F938A434-B7A2-424F-B0BC-CD33DA65C9E7\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{F938A434-B7A2-424F-B0BC-CD33DA65C9E7}"
+      DTS:From="Package\For each file"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{F938A434-B7A2-424F-B0BC-CD33DA65C9E7}"
+      DTS:To="Package\Close batch" />
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{0F6CC348-3BF8-498B-B284-F2AC7BFD2D3A}"
+      DTS:EventID="44532696"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{3C4B0054-A9EA-4B61-BF69-486AF256474A}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\Close batch as failed"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{BBF8A3C8-6190-46F6-AE3E-D2632A3C5879}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Close batch as failed">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"EXEC audit.sp_end_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadProductsRest', @status='FAILED'"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{BC3DAC87-8B8F-4ECB-A860-F5CF97EC456C}"
+              SQLTask:SqlStatementSource="EXEC audit.sp_end_batch @batch_id=0, @package_name='LoadProductsRest', @status='FAILED'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
 </DTS:Executable>

@@ -10,7 +10,7 @@ from ssis_runtime import db
 from ssis_runtime.engine import execute_package
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "ssis" / "packages" / "LoadFactSales.dtsx"
+PACKAGE = ROOT / "ssis_runtime" / "packages" / "LoadFactSales.dtsx"
 
 pytestmark = pytest.mark.integration
 

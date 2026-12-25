@@ -41,15 +41,13 @@ LANDING = "data/landing/"
 def _dtexec_command(package: str) -> str:
     """The single place the runtime invocation is defined.
 
-    Swap this for Windows SSIS with::
-
-        f'dtexec /F "{PROJECT_ROOT}/ssis/packages/{package}.dtsx" '
-        f'/SET "\\Package.Variables[User::BatchId].Properties[Value]";{BATCH_ID}'
+    This calls the Python test harness. On Windows, ``ssis/run_real_ssis.ps1`` runs the real
+    packages with dtexec, or deploys them to the SSIS catalog with a SQL Server Agent job.
     """
     return (
         f"cd {PROJECT_ROOT} && PYTHONPATH={PROJECT_ROOT} "
         f"{sys.executable} -m ssis_runtime.cli "
-        f"/PACKAGE ssis/packages/{package}.dtsx "
+        f"/PACKAGE ssis_runtime/packages/{package}.dtsx "
         f"/SET BatchId={BATCH_ID} /SET LandingPath={LANDING}"
     )
 

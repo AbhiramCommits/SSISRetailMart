@@ -169,8 +169,7 @@ class FlatFileSource(BaseComponent):
                     rows.append(dict(zip(columns, record)))
 
         for row in rows:
-            row["source_file"] = path.name
-            row["row_num"] = row_num
+            row["source_file"] = path.name  # SSIS has no row number to offer, so row_num stays empty
         for err in errors:
             err["source_file"] = path.name
 
@@ -188,7 +187,7 @@ class JsonSource(BaseComponent):
         use_live = props.get("useLiveApi", "false").lower() == "true"
         if use_live:
             items, source_name = _read_live_api(props, ctx)
-            files = [source_name]
+            files = [source_name] * len(items)
         else:
             pattern = props.get("pathExpression", "")
             raw = evaluate(pattern, {}, ctx.variables) if pattern else ""
@@ -196,15 +195,15 @@ class JsonSource(BaseComponent):
             files = []
             for path in sorted(ctx.root.glob(str(raw))):
                 payload = json.loads(path.read_text(encoding="utf-8"))
-                items.extend(_extract(payload, root_key))
-                files.append(path.name)
+                found = _extract(payload, root_key)
+                items.extend(found)
+                files.extend([path.name] * len(found))
 
         rows: list[dict] = []
-        for idx, item in enumerate(items, start=1):
+        for item, source_file in zip(items, files, strict=True):
             row = dict(item)
             row.setdefault("effective_date", default_effective)
-            row["source_file"] = files[0] if len(files) == 1 else f"{files[0]}+{len(files)-1}more"
-            row["row_num"] = idx
+            row["source_file"] = source_file
             rows.append(row)
         ctx.stats["rows_read"] += len(rows)
         return {"Output": rows, "Error": []}

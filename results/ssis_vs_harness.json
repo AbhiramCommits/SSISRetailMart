@@ -1,0 +1,117 @@
+{
+  "left": "RetailMart",
+  "right": "RetailMart_harness",
+  "tables": {
+    "stg.stores_raw": {
+      "rows": [
+        200,
+        200
+      ],
+      "rows_on_one_side_only": [
+        0,
+        0
+      ],
+      "columns_that_differ": {}
+    },
+    "stg.products_raw": {
+      "rows": [
+        5120,
+        5120
+      ],
+      "rows_on_one_side_only": [
+        5120,
+        5120
+      ],
+      "columns_that_differ": {
+        "row_hash": [
+          5120,
+          5120
+        ]
+      }
+    },
+    "stg.sales_raw": {
+      "rows": [
+        717120,
+        717120
+      ],
+      "rows_on_one_side_only": [
+        0,
+        0
+      ],
+      "columns_that_differ": {}
+    },
+    "dw.dim_store": {
+      "rows": [
+        201,
+        201
+      ],
+      "rows_on_one_side_only": [
+        0,
+        0
+      ],
+      "columns_that_differ": {}
+    },
+    "dw.dim_product": {
+      "rows": [
+        5121,
+        5121
+      ],
+      "rows_on_one_side_only": [
+        5120,
+        5120
+      ],
+      "columns_that_differ": {
+        "row_hash": [
+          5120,
+          5120
+        ]
+      }
+    },
+    "dw.fact_sales": {
+      "rows": [
+        717120,
+        717120
+      ],
+      "rows_on_one_side_only": [
+        0,
+        0
+      ],
+      "columns_that_differ": {}
+    },
+    "dw.fact_inventory_snapshot": {
+      "rows": [
+        714245,
+        714245
+      ],
+      "rows_on_one_side_only": [
+        0,
+        0
+      ],
+      "columns_that_differ": {}
+    },
+    "audit.failed_rows": {
+      "rows": [
+        2883,
+        2883
+      ],
+      "rows_on_one_side_only": [
+        2883,
+        2883
+      ],
+      "columns_that_differ": {
+        "component": [
+          6,
+          5
+        ],
+        "error_code": [
+          2,
+          1
+        ],
+        "raw_row": [
+          2882,
+          2882
+        ]
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 Open `powerbi/model.bim` with **Tabular Editor** (or as a Power BI Desktop
 `model.bim` source), point the `Sql.Database("localhost,11433", "RetailMart")`
-partition sources at your SQL Server, then import `powerbi/measures.tmdl` and use
+partition sources at your SQL Server, then use
 `powerbi/report/layout.json` as the page blueprint.
 
 The report has three pages.
@@ -27,7 +27,5 @@ The report has three pages.
 - Checksum match matrix (`audit.checksum_check`).
 - Assertion / load success rate gauge (**Load Success Rate %**).
 
-All measures are defined in `powerbi/measures.tmdl` and verified without Power BI
-Desktop by `tests/test_dax_parity.py`, which compares the SQL equivalents in
-`sql/checks/measure_parity.sql` against a Python reimplementation of the DAX
-semantics over the same filter contexts.
+The measures are in `powerbi/model.bim`, with a readable copy in `powerbi/measures.tmdl`. `scripts/check_dax.py` runs them
+in Analysis Services and compares the results with SQL.

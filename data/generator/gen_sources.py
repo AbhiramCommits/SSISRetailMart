@@ -298,7 +298,7 @@ SALES_FIELDS = [
 def write_stores(stores: list[dict], malformed: list[str]) -> dict:
     path = LANDING / "stores.txt"
     lines = [_store_line(s) for s in stores] + malformed
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return {
         "file": path.name,
         "valid_rows": len(stores),
@@ -337,13 +337,13 @@ def write_products(products: list[dict]) -> dict:
             "total": len(products),
             "items": page,
         }
-        path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        path.write_text(json.dumps(payload, indent=2), encoding="utf-8", newline="\n")
     return {"pages": pages, "products": len(products), "page_size": PRODUCT_PAGE_SIZE}
 
 
 def write_product_changes(changes: list[dict]) -> dict:
     path = LANDING / "product_changes.json"
-    path.write_text(json.dumps({"changes": changes}, indent=2), encoding="utf-8")
+    path.write_text(json.dumps({"changes": changes}, indent=2), encoding="utf-8", newline="\n")
     return {"file": path.name, "changes": len(changes)}
 
 

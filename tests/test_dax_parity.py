@@ -1,4 +1,7 @@
-"""Verify the DAX measures against real data via SQL <-> Python parity."""
+"""Compare the SQL and Python versions of the measures on real data.
+
+This does not run DAX. ``scripts/check_dax.py`` does, in Analysis Services on Windows.
+"""
 
 from __future__ import annotations
 
@@ -41,6 +44,13 @@ def test_measure_names_match_tmdl():
     for name in measures.MEASURE_NAMES:
         assert name in declared, f"{name} missing from measures.tmdl"
     assert len(measures.MEASURE_NAMES) >= 14
+
+
+def test_model_and_tmdl_have_the_same_measures():
+    text = (ROOT / "powerbi" / "measures.tmdl").read_text(encoding="utf-8")
+    model = json.loads((ROOT / "powerbi" / "model.bim").read_text(encoding="utf-8"))["model"]
+    in_model = {m["name"]: m["expression"] for t in model["tables"] for m in t.get("measures", [])}
+    assert dict(re.findall(r"measure '([^']+)' = (.+)", text)) == in_model
 
 
 @pytest.mark.parametrize("label,context", CONTEXTS)

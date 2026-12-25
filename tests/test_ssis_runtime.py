@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import csv
+import re
 import shutil
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -14,7 +16,7 @@ from ssis_runtime.engine import execute_package
 from ssis_runtime.expressions import CastError, evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ROOT / "ssis" / "packages"
+PACKAGES = ROOT / "ssis_runtime" / "packages"
 LANDING = ROOT / "data" / "landing"
 
 
@@ -91,6 +93,17 @@ def test_parse_sales_foreach_and_fact_precedence():
     names = [e.name for e in fact.executables]
     assert names[0] == "Load Fact Sales"
     assert len(fact.executables[0].constraints) == 1
+
+
+# --- the real SSIS packages (built by ssis/build/BuildPackages.cs) --------
+def test_real_packages_have_no_unsaved_column_references():
+    files = sorted((ROOT / "ssis" / "packages").glob("*.dtsx"))
+    assert [f.stem for f in files] == ["LoadDimensions", "LoadFactSales", "LoadProductsRest", "LoadSalesCsv", "LoadStores"]
+    for file in files:
+        root = ElementTree.parse(file).getroot()
+        expressions = [p.text or "" for p in root.iter("property") if p.get("name") == "Expression"]
+        # "#10" is an ID from the build session. SSIS can't resolve it after loading the file.
+        assert not [e for e in expressions if re.search(r"#\d", e)], file.name
 
 
 # --- integration ----------------------------------------------------------

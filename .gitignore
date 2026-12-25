@@ -30,3 +30,6 @@ airflow/standalone_admin_password.txt
 # OS / editor
 .DS_Store
 *.log
+
+# Built by ssis/run_real_ssis.ps1
+ssis/*.ispac

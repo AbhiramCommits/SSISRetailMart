@@ -13,7 +13,7 @@ Grain: one row per `stores.txt` record per batch.
 | `store_raw_id` | BIGINT IDENTITY | surrogate |
 | `batch_id` | BIGINT | ETL batch |
 | `source_file` | NVARCHAR(260) | `stores.txt` |
-| `row_num` | INT | line number |
+| `row_num` | INT | not filled: SSIS sources have no row number |
 | `store_code` | VARCHAR(50) | fixed-width cols 1–6 |
 | `store_name` | VARCHAR(200) | cols 7–46 |
 | `region` | VARCHAR(100) | cols 47–58 |
@@ -34,7 +34,7 @@ Grain: one row per `sales_YYYYMMDD.csv` line per batch.
 | `sales_raw_id` | BIGINT IDENTITY | surrogate |
 | `batch_id` | BIGINT | ETL batch |
 | `source_file` | NVARCHAR(260) | `sales_YYYYMMDD.csv` |
-| `row_num` | INT | line number |
+| `row_num` | INT | not filled: SSIS sources have no row number |
 | `txn_id` | VARCHAR(50) | source |
 | `txn_ts_raw` | VARCHAR(50) | source timestamp text |
 | `store_code` | VARCHAR(50) | source |
@@ -59,7 +59,7 @@ Grain: one row per product snapshot or change per batch.
 | `product_raw_id` | BIGINT IDENTITY | surrogate |
 | `batch_id` | BIGINT | ETL batch |
 | `source_file` | NVARCHAR(260) | page/change JSON file |
-| `row_num` | INT | item index |
+| `row_num` | INT | not filled: SSIS sources have no row number |
 | `sku` | VARCHAR(50) | JSON `sku` |
 | `name` / `category` / `subcategory` / `brand` | VARCHAR(100–200) | JSON |
 | `list_price` | VARCHAR(50) | JSON price as text |

@@ -1,0 +1,419 @@
+{
+  "sql_server": "16.0.1000.6 Developer Edition (64-bit)",
+  "machine": "Google Cloud e2-standard-4 (4 vCPU, 16 GB), Windows Server 2022",
+  "dtexec_and_agent_batches": [
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadStores",
+      "status": "SUCCESS",
+      "rows_read": 203,
+      "rows_inserted": 200,
+      "rows_rejected": 3,
+      "duration_ms": 171
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadProductsRest",
+      "status": "SUCCESS",
+      "rows_read": 5120,
+      "rows_inserted": 5120,
+      "rows_rejected": 0,
+      "duration_ms": 1517
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadSalesCsv",
+      "status": "SUCCESS",
+      "rows_read": 720000,
+      "rows_inserted": 717120,
+      "rows_rejected": 2880,
+      "duration_ms": 74863
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadDimensions",
+      "status": "SUCCESS",
+      "rows_read": 0,
+      "rows_inserted": 0,
+      "rows_rejected": 0,
+      "duration_ms": 4695
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadFactSales",
+      "status": "SUCCESS",
+      "rows_read": 0,
+      "rows_inserted": 0,
+      "rows_rejected": 0,
+      "duration_ms": 37198
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadStores",
+      "status": "SUCCESS",
+      "rows_read": 203,
+      "rows_inserted": 200,
+      "rows_rejected": 3,
+      "duration_ms": 312
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadProductsRest",
+      "status": "SUCCESS",
+      "rows_read": 5120,
+      "rows_inserted": 5120,
+      "rows_rejected": 0,
+      "duration_ms": 1343
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadSalesCsv",
+      "status": "SUCCESS",
+      "rows_read": 720000,
+      "rows_inserted": 717120,
+      "rows_rejected": 2880,
+      "duration_ms": 78500
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadDimensions",
+      "status": "SUCCESS",
+      "rows_read": 0,
+      "rows_inserted": 0,
+      "rows_rejected": 0,
+      "duration_ms": 281
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadFactSales",
+      "status": "SUCCESS",
+      "rows_read": 0,
+      "rows_inserted": 0,
+      "rows_rejected": 0,
+      "duration_ms": 15945
+    }
+  ],
+  "rejected_rows": [
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadSalesCsv",
+      "component": "Convert",
+      "error_code": 2001,
+      "error_description": "a number or date cannot be converted",
+      "row_count": 960
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadSalesCsv",
+      "component": "Check price",
+      "error_code": 3001,
+      "error_description": "unit_price is negative",
+      "row_count": 960
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadSalesCsv",
+      "component": "Known product",
+      "error_code": 3002,
+      "error_description": "sku is not in the product file",
+      "row_count": 960
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadStores",
+      "component": "Check line length",
+      "error_code": 1001,
+      "error_description": "line length is not 71",
+      "row_count": 1
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadStores",
+      "component": "Clean and convert",
+      "error_code": 2001,
+      "error_description": "open_date is not a date",
+      "row_count": 1
+    },
+    {
+      "batch_id": 20240603000000,
+      "package_name": "LoadStores",
+      "component": "Check region",
+      "error_code": 3001,
+      "error_description": "region is empty",
+      "row_count": 1
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadSalesCsv",
+      "component": "Convert",
+      "error_code": 2001,
+      "error_description": "a number or date cannot be converted",
+      "row_count": 960
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadSalesCsv",
+      "component": "Check price",
+      "error_code": 3001,
+      "error_description": "unit_price is negative",
+      "row_count": 960
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadSalesCsv",
+      "component": "Known product",
+      "error_code": 3002,
+      "error_description": "sku is not in the product file",
+      "row_count": 960
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadStores",
+      "component": "Check line length",
+      "error_code": 1001,
+      "error_description": "line length is not 71",
+      "row_count": 1
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadStores",
+      "component": "Clean and convert",
+      "error_code": 2001,
+      "error_description": "open_date is not a date",
+      "row_count": 1
+    },
+    {
+      "batch_id": 20261225071144,
+      "package_name": "LoadStores",
+      "component": "Check region",
+      "error_code": 3001,
+      "error_description": "region is empty",
+      "row_count": 1
+    }
+  ],
+  "checksums": [
+    {
+      "batch_id": 20240603000000,
+      "column_name": "qty[SUM]",
+      "source_checksum": 3946371.0,
+      "target_checksum": 3946371.0,
+      "matched": true
+    },
+    {
+      "batch_id": 20240603000000,
+      "column_name": "qty[CHECKSUM_AGG]",
+      "source_checksum": 13.0,
+      "target_checksum": 13.0,
+      "matched": true
+    },
+    {
+      "batch_id": 20240603000000,
+      "column_name": "net_amount[SUM]",
+      "source_checksum": 1692895443.6335,
+      "target_checksum": 1692895443.6335,
+      "matched": true
+    },
+    {
+      "batch_id": 20240603000000,
+      "column_name": "net_amount[CHECKSUM_AGG]",
+      "source_checksum": -958054695.0,
+      "target_checksum": -958054695.0,
+      "matched": true
+    },
+    {
+      "batch_id": 20261225071144,
+      "column_name": "qty[SUM]",
+      "source_checksum": 3946371.0,
+      "target_checksum": 3946371.0,
+      "matched": true
+    },
+    {
+      "batch_id": 20261225071144,
+      "column_name": "qty[CHECKSUM_AGG]",
+      "source_checksum": 13.0,
+      "target_checksum": 13.0,
+      "matched": true
+    },
+    {
+      "batch_id": 20261225071144,
+      "column_name": "net_amount[SUM]",
+      "source_checksum": 1692895443.6335,
+      "target_checksum": 1692895443.6335,
+      "matched": true
+    },
+    {
+      "batch_id": 20261225071144,
+      "column_name": "net_amount[CHECKSUM_AGG]",
+      "source_checksum": -958054695.0,
+      "target_checksum": -958054695.0,
+      "matched": true
+    }
+  ],
+  "row_counts": [
+    {
+      "batch_id": 20240603000000,
+      "table_name": "stg.sales_raw -> dw.fact_sales",
+      "source_rows": 717120,
+      "target_rows": 717120
+    },
+    {
+      "batch_id": 20240603000000,
+      "table_name": "stg.stores_raw -> dw.dim_store",
+      "source_rows": 200,
+      "target_rows": 200
+    },
+    {
+      "batch_id": 20240603000000,
+      "table_name": "stg.products_raw -> dw.dim_product",
+      "source_rows": 5120,
+      "target_rows": 5120
+    },
+    {
+      "batch_id": 20261225071144,
+      "table_name": "stg.sales_raw -> dw.fact_sales",
+      "source_rows": 717120,
+      "target_rows": 717120
+    },
+    {
+      "batch_id": 20261225071144,
+      "table_name": "stg.stores_raw -> dw.dim_store",
+      "source_rows": 200,
+      "target_rows": 200
+    },
+    {
+      "batch_id": 20261225071144,
+      "table_name": "stg.products_raw -> dw.dim_product",
+      "source_rows": 5120,
+      "target_rows": 5120
+    }
+  ],
+  "facts_per_batch": [
+    {
+      "batch_id": 20240603000000,
+      "row_count": 717120
+    }
+  ],
+  "catalog_executions": [
+    {
+      "execution_id": 3,
+      "folder_name": "RetailMart",
+      "project_name": "RetailMart",
+      "package_name": "LoadStores.dtsx",
+      "environment_name": "Test",
+      "executed_as_name": "NT SERVICE\\SQLSERVERAGENT",
+      "status": "succeeded",
+      "duration_ms": 2378
+    },
+    {
+      "execution_id": 4,
+      "folder_name": "RetailMart",
+      "project_name": "RetailMart",
+      "package_name": "LoadProductsRest.dtsx",
+      "environment_name": "Test",
+      "executed_as_name": "NT SERVICE\\SQLSERVERAGENT",
+      "status": "succeeded",
+      "duration_ms": 2877
+    },
+    {
+      "execution_id": 5,
+      "folder_name": "RetailMart",
+      "project_name": "RetailMart",
+      "package_name": "LoadSalesCsv.dtsx",
+      "environment_name": "Test",
+      "executed_as_name": "NT SERVICE\\SQLSERVERAGENT",
+      "status": "succeeded",
+      "duration_ms": 79999
+    },
+    {
+      "execution_id": 6,
+      "folder_name": "RetailMart",
+      "project_name": "RetailMart",
+      "package_name": "LoadDimensions.dtsx",
+      "environment_name": "Test",
+      "executed_as_name": "NT SERVICE\\SQLSERVERAGENT",
+      "status": "succeeded",
+      "duration_ms": 1534
+    },
+    {
+      "execution_id": 7,
+      "folder_name": "RetailMart",
+      "project_name": "RetailMart",
+      "package_name": "LoadFactSales.dtsx",
+      "environment_name": "Test",
+      "executed_as_name": "NT SERVICE\\SQLSERVERAGENT",
+      "status": "succeeded",
+      "duration_ms": 17072
+    }
+  ],
+  "slowest_catalog_steps": [
+    {
+      "execution_id": 5,
+      "execution_path": "\\LoadSalesCsv",
+      "duration_ms": 78579,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 5,
+      "execution_path": "\\LoadSalesCsv\\For each file",
+      "duration_ms": 78281,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 7,
+      "execution_path": "\\LoadFactSales",
+      "duration_ms": 16047,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 7,
+      "execution_path": "\\LoadFactSales\\sp_build_inventory_snapshot",
+      "duration_ms": 12047,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 7,
+      "execution_path": "\\LoadFactSales\\sp_load_fact_sales_incremental",
+      "duration_ms": 1766,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 4,
+      "execution_path": "\\LoadProductsRest",
+      "duration_ms": 1438,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 4,
+      "execution_path": "\\LoadProductsRest\\For each file",
+      "duration_ms": 1328,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 7,
+      "execution_path": "\\LoadFactSales\\sp_record_checksums",
+      "duration_ms": 1234,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 5,
+      "execution_path": "\\LoadSalesCsv\\For each file[49]\\Load staging table",
+      "duration_ms": 1172,
+      "execution_result": 0
+    },
+    {
+      "execution_id": 5,
+      "execution_path": "\\LoadSalesCsv\\For each file[85]\\Load staging table",
+      "duration_ms": 1156,
+      "execution_result": 0
+    }
+  ],
+  "agent_job": [
+    {
+      "job": "RetailMart nightly load",
+      "schedule": "Every night at 02:00",
+      "run_status": 1,
+      "duration_hhmmss": 152,
+      "message": "The job succeeded.  The Job was invoked by User (administrator).  The last step to run was step 1 (Load the warehouse)."
+    }
+  ]
+}

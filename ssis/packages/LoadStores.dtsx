@@ -1,135 +1,2299 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0"?>
 <DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
-  DTS:refId="Package" DTS:ExecutableType="Microsoft.Package" DTS:ObjectName="LoadStores">
-  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
-  <DTS:Property DTS:Name="Description">Load fixed-width stores.txt into stg.stores_raw with error redirection.</DTS:Property>
-
-  <DTS:PackageParameters>
-    <DTS:PackageParameter DTS:ObjectName="BatchId" DTS:DataType="8">
-      <DTS:Property DTS:Name="Value">0</DTS:Property>
-    </DTS:PackageParameter>
-  </DTS:PackageParameters>
-
-  <DTS:Variables>
-    <DTS:Variable DTS:Namespace="User" DTS:ObjectName="LandingPath" DTS:DataType="8">
-      <DTS:Property DTS:Name="Value">data/landing/</DTS:Property>
-    </DTS:Variable>
-  </DTS:Variables>
-
+  DTS:refId="Package"
+  DTS:CreationDate="12/25/2026 7:30:17 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="build"
+  DTS:CreatorName="RetailMart"
+  DTS:Description="Fixed-width store file into stg.stores_raw"
+  DTS:DTSID="{3291909F-C4D7-483C-96B0-D8F75CD195C1}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="LoadStores"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{540EAD55-BBFD-4756-89E8-CBE9EB75BBAF}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
-    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[RetailMart]"
-      DTS:CreationName="OLEDB" DTS:ObjectName="RetailMart">
-      <DTS:Property DTS:Name="ConnectionString">RetailMart</DTS:Property>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[RetailMart]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{C01DD692-0DBF-413A-ABAF-BE5F17C2C820}"
+      DTS:ObjectName="RetailMart">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[$Project::WarehouseConnection]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=RetailMart;Provider=MSOLEDBSQL;Integrated Security=SSPI;" />
+      </DTS:ObjectData>
     </DTS:ConnectionManager>
-    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[StoresFlatFile]"
-      DTS:CreationName="FLATFILE" DTS:ObjectName="StoresFlatFile">
-      <DTS:Property DTS:Name="ConnectionStringExpression">@[User::LandingPath] + "stores.txt"</DTS:Property>
-      <DTS:Property DTS:Name="Format">FixedWidth</DTS:Property>
-      <DTS:Property DTS:Name="ColumnNamesInFirstDataRow">False</DTS:Property>
-      <DTS:FlatFileColumns>
-        <DTS:FlatFileColumn DTS:ObjectName="store_code" DTS:Width="6" DTS:DataType="string" />
-        <DTS:FlatFileColumn DTS:ObjectName="store_name" DTS:Width="40" DTS:DataType="string" />
-        <DTS:FlatFileColumn DTS:ObjectName="region" DTS:Width="12" DTS:DataType="string" />
-        <DTS:FlatFileColumn DTS:ObjectName="country" DTS:Width="3" DTS:DataType="string" />
-        <DTS:FlatFileColumn DTS:ObjectName="open_date_raw" DTS:Width="10" DTS:DataType="string" />
-      </DTS:FlatFileColumns>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[Stores file]"
+      DTS:CreationName="FLATFILE"
+      DTS:DTSID="{2951FC36-0732-48C2-86D3-BFA749E171B1}"
+      DTS:ObjectName="Stores file">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[$Project::LandingPath] + "\\stores.txt"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:Format="Delimited"
+          DTS:LocaleID="1033"
+          DTS:HeaderRowDelimiter="_x000A_"
+          DTS:RowDelimiter=""
+          DTS:TextQualifier="_x003C_none_x003E_"
+          DTS:CodePage="1252"
+          DTS:ConnectionString="C:\w\repo\data\landing\stores.txt">
+          <DTS:FlatFileColumns>
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x000A_"
+              DTS:MaximumWidth="1000"
+              DTS:DataType="129"
+              DTS:ObjectName="line"
+              DTS:DTSID="{8583AF13-B769-4DC8-8F7D-975D6A1A700D}"
+              DTS:CreationName="" />
+          </DTS:FlatFileColumns>
+        </DTS:ConnectionManager>
+      </DTS:ObjectData>
     </DTS:ConnectionManager>
   </DTS:ConnectionManagers>
-
+  <DTS:Variables />
   <DTS:Executables>
-    <DTS:Executable DTS:refId="Package\Load Stores Data Flow"
-      DTS:ExecutableType="Microsoft.Pipeline" DTS:ObjectName="Load Stores Data Flow">
+    <DTS:Executable
+      DTS:refId="Package\Close batch"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{5164AA17-786B-4BC1-9E55-3D8DA1CE5E7B}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Close batch"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"DECLARE @b BIGINT=" + (DT_WSTR,20)@[$Project::BatchId] + ", @ok BIGINT, @bad BIGINT, @all BIGINT; SELECT @ok=COUNT_BIG(*) FROM stg.stores_raw WHERE batch_id=@b; SELECT @bad=COUNT_BIG(*) FROM audit.failed_rows WHERE batch_id=@b AND package_name='LoadStores'; SET @all=@ok+@bad; EXEC audit.sp_end_batch @batch_id=@b, @package_name='LoadStores', @status='SUCCESS', @rows_read=@all, @rows_inserted=@ok, @rows_rejected=@bad"</DTS:PropertyExpression>
       <DTS:ObjectData>
-        <pipeline:Pipeline xmlns:pipeline="www.microsoft.com/SqlServer/Dts">
-          <pipeline:components>
-            <pipeline:component refId="srcStores" name="Stores Flat File Source"
-              componentClassID="Microsoft.FlatFileSource" connectionManager="StoresFlatFile">
-              <pipeline:outputs>
-                <pipeline:output refId="srcStores.Output" name="Output">
-                  <pipeline:columns>
-                    <pipeline:column name="store_code" dataType="string" />
-                    <pipeline:column name="store_name" dataType="string" />
-                    <pipeline:column name="region" dataType="string" />
-                    <pipeline:column name="country" dataType="string" />
-                    <pipeline:column name="open_date_raw" dataType="string" />
-                  </pipeline:columns>
-                </pipeline:output>
-                <pipeline:output refId="srcStores.Error" name="Error" isErrorOutput="True" />
-              </pipeline:outputs>
-            </pipeline:component>
-
-            <pipeline:component refId="dcStores" name="Derived Column"
-              componentClassID="Microsoft.DerivedColumn">
-              <pipeline:derivedColumns>
-                <pipeline:derivedColumn name="clean_store_code" expression="TRIM(UPPER([store_code]))" />
-                <pipeline:derivedColumn name="clean_store_name" expression="TRIM(UPPER([store_name]))" />
-                <pipeline:derivedColumn name="clean_region" expression="TRIM([region])" />
-                <pipeline:derivedColumn name="open_date" expression="(DT_DATE)[open_date_raw]" />
-                <pipeline:derivedColumn name="is_valid" expression="(DT_BOOL)1" />
-              </pipeline:derivedColumns>
-              <pipeline:outputs>
-                <pipeline:output refId="dcStores.Output" name="Output" />
-                <pipeline:output refId="dcStores.Error" name="Error" isErrorOutput="True" />
-              </pipeline:outputs>
-            </pipeline:component>
-
-            <pipeline:component refId="lkpStore" name="Lookup dim_store"
-              componentClassID="Microsoft.Lookup" connectionManager="RetailMart">
-              <pipeline:properties>
-                <pipeline:property name="sqlCommand">SELECT store_code, store_sk FROM dw.dim_store</pipeline:property>
-              </pipeline:properties>
-              <pipeline:joinColumns>
-                <pipeline:joinColumn left="store_code" right="store_code" />
-              </pipeline:joinColumns>
-              <pipeline:outputs>
-                <pipeline:output refId="lkpStore.Output" name="Output" />
-                <pipeline:output refId="lkpStore.NoMatch" name="NoMatch" />
-              </pipeline:outputs>
-            </pipeline:component>
-
-            <pipeline:component refId="splitStores" name="Conditional Split"
-              componentClassID="Microsoft.ConditionalSplit">
-              <pipeline:properties>
-                <pipeline:property name="rejectOutputs">Reject</pipeline:property>
-              </pipeline:properties>
-              <pipeline:cases>
-                <pipeline:case name="Reject" expression="(LEN([clean_region]) = 0) || (ISNULL([open_date]))" />
-              </pipeline:cases>
-              <pipeline:outputs>
-                <pipeline:output refId="splitStores.Reject" name="Reject" isErrorOutput="True" />
-                <pipeline:output refId="splitStores.Default" name="Default" />
-              </pipeline:outputs>
-            </pipeline:component>
-
-            <pipeline:component refId="destStgStores" name="OLE DB Destination stg.stores_raw"
-              componentClassID="Microsoft.OleDbDestination" connectionManager="RetailMart">
-              <pipeline:properties>
-                <pipeline:property name="tableName">stg.stores_raw</pipeline:property>
-              </pipeline:properties>
-              <pipeline:outputs />
-            </pipeline:component>
-
-            <pipeline:component refId="destFailed" name="OLE DB Destination audit.failed_rows"
-              componentClassID="Microsoft.OleDbDestination" connectionManager="RetailMart">
-              <pipeline:properties>
-                <pipeline:property name="tableName">audit.failed_rows</pipeline:property>
-              </pipeline:properties>
-              <pipeline:outputs />
-            </pipeline:component>
-          </pipeline:components>
-
-          <pipeline:paths>
-            <pipeline:path refId="p1" start="srcStores" end="dcStores" startOutput="Output" endInput="Input" />
-            <pipeline:path refId="p2" start="dcStores" end="lkpStore" startOutput="Output" endInput="Input" />
-            <pipeline:path refId="p3" start="lkpStore" end="splitStores" startOutput="Output" endInput="Input" />
-            <pipeline:path refId="p4" start="lkpStore" end="splitStores" startOutput="NoMatch" endInput="Input" />
-            <pipeline:path refId="p5" start="splitStores" end="destStgStores" startOutput="Default" endInput="Input" />
-            <pipeline:path refId="p6" start="splitStores" end="destFailed" startOutput="Reject" endInput="Input" />
-            <pipeline:path refId="p7" start="dcStores" end="destFailed" startOutput="Error" endInput="Input" />
-            <pipeline:path refId="p8" start="srcStores" end="destFailed" startOutput="Error" endInput="Input" />
-          </pipeline:paths>
-        </pipeline:Pipeline>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{C01DD692-0DBF-413A-ABAF-BE5F17C2C820}"
+          SQLTask:SqlStatementSource="DECLARE @b BIGINT=0, @ok BIGINT, @bad BIGINT, @all BIGINT; SELECT @ok=COUNT_BIG(*) FROM stg.stores_raw WHERE batch_id=@b; SELECT @bad=COUNT_BIG(*) FROM audit.failed_rows WHERE batch_id=@b AND package_name='LoadStores'; SET @all=@ok+@bad; EXEC audit.sp_end_batch @batch_id=@b, @package_name='LoadStores', @status='SUCCESS', @rows_read=@all, @rows_inserted=@ok, @rows_rejected=@bad" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Load staging table"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:DTSID="{ADEA4A75-D3AD-43D9-8D81-040715A4A2E3}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Load staging table"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\Load staging table\Add batch and file"
+              componentClassID="Microsoft.DerivedColumn"
+              contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+              name="Add batch and file"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Add batch and file.Inputs[Derived Column Input]"
+                  description="Input to the Derived Column Transformation"
+                  name="Derived Column Input">
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output]"
+                  description="Default Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  name="Derived Column Output"
+                  synchronousInputId="Package\Load staging table\Add batch and file.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[batch_id]"
+                      dataType="i8"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[batch_id]"
+                      name="batch_id"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">@[$Project::BatchId]</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">@[$Project::BatchId]</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[source_file]"
+                      dataType="wstr"
+                      errorRowDisposition="FailComponent"
+                      length="260"
+                      lineageId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[source_file]"
+                      name="source_file"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_WSTR,260)("stores.txt")</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_WSTR,260)("stores.txt")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[is_valid]"
+                      dataType="bool"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[is_valid]"
+                      name="is_valid"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_BOOL)1</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_BOOL)1</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Add batch and file.Outputs[Derived Column Error Output]"
+                  description="Error Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Derived Column Error Output"
+                  synchronousInputId="Package\Load staging table\Add batch and file.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Add batch and file.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Add batch and file.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Add batch and file.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Add batch and file.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Bad value, describe"
+              componentClassID="Microsoft.DerivedColumn"
+              contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+              name="Bad value, describe"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Bad value, describe.Inputs[Derived Column Input]"
+                  description="Input to the Derived Column Transformation"
+                  name="Derived Column Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Bad value, describe.Inputs[Derived Column Input].Columns[line]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="1000"
+                      cachedName="line"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output]"
+                  description="Default Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  name="Derived Column Output"
+                  synchronousInputId="Package\Load staging table\Bad value, describe.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[batch_id]"
+                      dataType="i8"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[batch_id]"
+                      name="batch_id"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">@[$Project::BatchId]</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">@[$Project::BatchId]</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[package_name]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="200"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[package_name]"
+                      name="package_name"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,200,1252)(@[System::PackageName])</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,200,1252)(@[System::PackageName])</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[component]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="200"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[component]"
+                      name="component"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,200,1252)("Clean and convert")</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,200,1252)("Clean and convert")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[error_code]"
+                      dataType="i4"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[error_code]"
+                      name="error_code"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">2001</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">2001</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[raw_row]"
+                      dataType="wstr"
+                      errorRowDisposition="FailComponent"
+                      length="4000"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[raw_row]"
+                      name="raw_row"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_WSTR,4000)(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]})</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_WSTR,4000)([line])</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[error_description]"
+                      dataType="wstr"
+                      errorRowDisposition="FailComponent"
+                      length="1000"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[error_description]"
+                      name="error_description"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_WSTR,1000)("open_date is not a date")</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_WSTR,1000)("open_date is not a date")</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Error Output]"
+                  description="Error Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Derived Column Error Output"
+                  synchronousInputId="Package\Load staging table\Bad value, describe.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Bad value, keep"
+              componentClassID="Microsoft.OLEDBDestination"
+              contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4"
+              description="OLE DB Destination"
+              name="Bad value, keep"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out."
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the name of the database object used to open a rowset."
+                  name="OpenRowset">[audit].[failed_rows]</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the variable that contains the name of the database object used to open a rowset."
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  description="The SQL command to be executed."
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the column code page to use when code page information is unavailable from the data source."
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Forces the use of the DefaultCodePage property value when describing character data."
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the mode used to access the database."
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on."
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on."
+                  name="FastLoadKeepNulls">false</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies options to be used with fast load.  Applies only if fast load is turned on."
+                  name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on."
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Load staging table\Bad value, keep.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[RetailMart]"
+                  connectionManagerRefId="Package.ConnectionManagers[RetailMart]"
+                  description="The OLE DB runtime connection used to access the database."
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE DB Destination Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].Columns[batch_id]"
+                      cachedDataType="i8"
+                      cachedName="batch_id"
+                      externalMetadataColumnId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[batch_id]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].Columns[package_name]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="package_name"
+                      externalMetadataColumnId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[package_name]"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[package_name]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].Columns[component]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="component"
+                      externalMetadataColumnId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[component]"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[component]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].Columns[error_code]"
+                      cachedDataType="i4"
+                      cachedName="error_code"
+                      externalMetadataColumnId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_code]"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[error_code]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].Columns[raw_row]"
+                      cachedDataType="wstr"
+                      cachedLength="4000"
+                      cachedName="raw_row"
+                      externalMetadataColumnId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[raw_row]"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[raw_row]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].Columns[error_description]"
+                      cachedDataType="wstr"
+                      cachedLength="1000"
+                      cachedName="error_description"
+                      externalMetadataColumnId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_description]"
+                      lineageId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output].Columns[error_description]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[failed_row_sk]"
+                      dataType="i8"
+                      name="failed_row_sk" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                      dataType="i8"
+                      name="batch_id" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[package_name]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="package_name" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[component]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="component" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_code]"
+                      dataType="i4"
+                      name="error_code" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_column]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="error_column" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[raw_row]"
+                      dataType="wstr"
+                      length="4000"
+                      name="raw_row" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_description]"
+                      dataType="wstr"
+                      length="1000"
+                      name="error_description" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input].ExternalColumns[created_at]"
+                      dataType="dbTimeStamp2"
+                      name="created_at"
+                      scale="3" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Bad value, keep.Outputs[OLE DB Destination Error Output]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE DB Destination Error Output"
+                  synchronousInputId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Bad value, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Bad value, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Bad value, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Check line length"
+              componentClassID="Microsoft.ConditionalSplit"
+              contactInfo="Conditional Split;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Routes data rows to different outputs depending on the content of the data. Use conditions (SSIS expressions) to specify which rows are routed. For example, separate records that need to be cleaned from those that are ready to be loaded or route only a subset of records."
+              name="Check line length"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Check line length.Inputs[Conditional Split Input]"
+                  description="Input to the Conditional Split Transformation"
+                  name="Conditional Split Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Check line length.Inputs[Conditional Split Input].Columns[line]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="1000"
+                      cachedName="line"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Check line length.Outputs[Wrong length]"
+                  description="Output 1 of the Conditional Split Transformation"
+                  errorOrTruncationOperation="Computation"
+                  errorRowDisposition="FailComponent"
+                  exclusionGroup="1"
+                  name="Wrong length"
+                  synchronousInputId="Package\Load staging table\Check line length.Inputs[Conditional Split Input]"
+                  truncationRowDisposition="FailComponent">
+                  <properties>
+                    <property
+                      containsID="true"
+                      dataType="System.String"
+                      description="Specifies the expression. This expression version uses lineage identifiers instead of column names."
+                      name="Expression">LEN(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]}) != 71</property>
+                    <property
+                      containsID="true"
+                      dataType="System.String"
+                      description="Specifies the friendly version of the expression. This expression version uses column names."
+                      expressionType="Notify"
+                      name="FriendlyExpression">LEN([line]) != 71</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the position of the condition in the list of conditions that the transformation evaluates. The evaluation order is from the lowest to the highest value."
+                      name="EvaluationOrder">0</property>
+                  </properties>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Check line length.Outputs[Conditional Split Default Output]"
+                  description="Default Output of the Conditional Split Transformation"
+                  exclusionGroup="1"
+                  name="Conditional Split Default Output"
+                  synchronousInputId="Package\Load staging table\Check line length.Inputs[Conditional Split Input]">
+                  <properties>
+                    <property
+                      dataType="System.Boolean"
+                      name="IsDefaultOut">true</property>
+                  </properties>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Check line length.Outputs[Conditional Split Error Output]"
+                  description="Error Output of the Conditional Split Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Conditional Split Error Output"
+                  synchronousInputId="Package\Load staging table\Check line length.Inputs[Conditional Split Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Check line length.Outputs[Conditional Split Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Check line length.Outputs[Conditional Split Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Check line length.Outputs[Conditional Split Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Check line length.Outputs[Conditional Split Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Check region"
+              componentClassID="Microsoft.ConditionalSplit"
+              contactInfo="Conditional Split;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Routes data rows to different outputs depending on the content of the data. Use conditions (SSIS expressions) to specify which rows are routed. For example, separate records that need to be cleaned from those that are ready to be loaded or route only a subset of records."
+              name="Check region"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Check region.Inputs[Conditional Split Input]"
+                  description="Input to the Conditional Split Transformation"
+                  name="Conditional Split Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Check region.Inputs[Conditional Split Input].Columns[clean_region]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="100"
+                      cachedName="clean_region"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_region]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Check region.Outputs[No region]"
+                  description="Output 1 of the Conditional Split Transformation"
+                  errorOrTruncationOperation="Computation"
+                  errorRowDisposition="FailComponent"
+                  exclusionGroup="1"
+                  name="No region"
+                  synchronousInputId="Package\Load staging table\Check region.Inputs[Conditional Split Input]"
+                  truncationRowDisposition="FailComponent">
+                  <properties>
+                    <property
+                      containsID="true"
+                      dataType="System.String"
+                      description="Specifies the expression. This expression version uses lineage identifiers instead of column names."
+                      name="Expression">LEN(#{Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_region]}) == 0</property>
+                    <property
+                      containsID="true"
+                      dataType="System.String"
+                      description="Specifies the friendly version of the expression. This expression version uses column names."
+                      expressionType="Notify"
+                      name="FriendlyExpression">LEN([clean_region]) == 0</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the position of the condition in the list of conditions that the transformation evaluates. The evaluation order is from the lowest to the highest value."
+                      name="EvaluationOrder">0</property>
+                  </properties>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Check region.Outputs[Conditional Split Default Output]"
+                  description="Default Output of the Conditional Split Transformation"
+                  exclusionGroup="1"
+                  name="Conditional Split Default Output"
+                  synchronousInputId="Package\Load staging table\Check region.Inputs[Conditional Split Input]">
+                  <properties>
+                    <property
+                      dataType="System.Boolean"
+                      name="IsDefaultOut">true</property>
+                  </properties>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Check region.Outputs[Conditional Split Error Output]"
+                  description="Error Output of the Conditional Split Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Conditional Split Error Output"
+                  synchronousInputId="Package\Load staging table\Check region.Inputs[Conditional Split Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Check region.Outputs[Conditional Split Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Check region.Outputs[Conditional Split Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Check region.Outputs[Conditional Split Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Check region.Outputs[Conditional Split Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Clean and convert"
+              componentClassID="Microsoft.DerivedColumn"
+              contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+              name="Clean and convert"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Clean and convert.Inputs[Derived Column Input]"
+                  description="Input to the Derived Column Transformation"
+                  name="Derived Column Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Clean and convert.Inputs[Derived Column Input].Columns[store_code]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="store_code"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_code]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Clean and convert.Inputs[Derived Column Input].Columns[store_name]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="store_name"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_name]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Clean and convert.Inputs[Derived Column Input].Columns[region]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="100"
+                      cachedName="region"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[region]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Clean and convert.Inputs[Derived Column Input].Columns[open_date_raw]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="open_date_raw"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[open_date_raw]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output]"
+                  description="Default Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  name="Derived Column Output"
+                  synchronousInputId="Package\Load staging table\Clean and convert.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_store_code]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="RedirectRow"
+                      length="50"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_store_code]"
+                      name="clean_store_code"
+                      truncationRowDisposition="RedirectRow">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,50,1252)(TRIM(UPPER(#{Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_code]})))</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,50,1252)(TRIM(UPPER([store_code])))</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_store_name]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="RedirectRow"
+                      length="200"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_store_name]"
+                      name="clean_store_name"
+                      truncationRowDisposition="RedirectRow">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,200,1252)(TRIM(UPPER(#{Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_name]})))</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,200,1252)(TRIM(UPPER([store_name])))</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_region]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="RedirectRow"
+                      length="100"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_region]"
+                      name="clean_region"
+                      truncationRowDisposition="RedirectRow">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,100,1252)(TRIM(#{Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[region]}))</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,100,1252)(TRIM([region]))</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[open_date]"
+                      dataType="dbDate"
+                      errorRowDisposition="RedirectRow"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[open_date]"
+                      name="open_date"
+                      truncationRowDisposition="RedirectRow">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_DBDATE)#{Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[open_date_raw]}</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_DBDATE)[open_date_raw]</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Clean and convert.Outputs[Derived Column Error Output]"
+                  description="Error Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Derived Column Error Output"
+                  synchronousInputId="Package\Load staging table\Clean and convert.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Clean and convert.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Clean and convert.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Insert into stores_raw"
+              componentClassID="Microsoft.OLEDBDestination"
+              contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4"
+              description="OLE DB Destination"
+              name="Insert into stores_raw"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out."
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the name of the database object used to open a rowset."
+                  name="OpenRowset">[stg].[stores_raw]</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the variable that contains the name of the database object used to open a rowset."
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  description="The SQL command to be executed."
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the column code page to use when code page information is unavailable from the data source."
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Forces the use of the DefaultCodePage property value when describing character data."
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the mode used to access the database."
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on."
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on."
+                  name="FastLoadKeepNulls">false</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies options to be used with fast load.  Applies only if fast load is turned on."
+                  name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on."
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Load staging table\Insert into stores_raw.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[RetailMart]"
+                  connectionManagerRefId="Package.ConnectionManagers[RetailMart]"
+                  description="The OLE DB runtime connection used to access the database."
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE DB Destination Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[store_code]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="store_code"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[store_code]"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_code]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[store_name]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="store_name"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[store_name]"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_name]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[region]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="100"
+                      cachedName="region"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[region]"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[region]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[country]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="country"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[country]"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[country]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[open_date_raw]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="open_date_raw"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[open_date_raw]"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[open_date_raw]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[clean_store_code]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="clean_store_code"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[clean_store_code]"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_store_code]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[clean_store_name]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="clean_store_name"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[clean_store_name]"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_store_name]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[clean_region]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="100"
+                      cachedName="clean_region"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[clean_region]"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[clean_region]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[open_date]"
+                      cachedDataType="dbDate"
+                      cachedName="open_date"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[open_date]"
+                      lineageId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output].Columns[open_date]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[batch_id]"
+                      cachedDataType="i8"
+                      cachedName="batch_id"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                      lineageId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[batch_id]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[source_file]"
+                      cachedDataType="wstr"
+                      cachedLength="260"
+                      cachedName="source_file"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[source_file]"
+                      lineageId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[source_file]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].Columns[is_valid]"
+                      cachedDataType="bool"
+                      cachedName="is_valid"
+                      externalMetadataColumnId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[is_valid]"
+                      lineageId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output].Columns[is_valid]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[store_raw_id]"
+                      dataType="i8"
+                      name="store_raw_id" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                      dataType="i8"
+                      name="batch_id" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[source_file]"
+                      dataType="wstr"
+                      length="260"
+                      name="source_file" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[row_num]"
+                      dataType="i4"
+                      name="row_num" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[store_code]"
+                      codePage="1252"
+                      dataType="str"
+                      length="50"
+                      name="store_code" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[store_name]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="store_name" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[region]"
+                      codePage="1252"
+                      dataType="str"
+                      length="100"
+                      name="region" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[country]"
+                      codePage="1252"
+                      dataType="str"
+                      length="50"
+                      name="country" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[open_date_raw]"
+                      codePage="1252"
+                      dataType="str"
+                      length="50"
+                      name="open_date_raw" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[clean_store_code]"
+                      codePage="1252"
+                      dataType="str"
+                      length="50"
+                      name="clean_store_code" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[clean_store_name]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="clean_store_name" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[clean_region]"
+                      codePage="1252"
+                      dataType="str"
+                      length="100"
+                      name="clean_region" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[open_date]"
+                      dataType="dbDate"
+                      name="open_date" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[is_valid]"
+                      dataType="bool"
+                      name="is_valid" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input].ExternalColumns[load_ts]"
+                      dataType="dbTimeStamp2"
+                      name="load_ts"
+                      scale="3" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Insert into stores_raw.Outputs[OLE DB Destination Error Output]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE DB Destination Error Output"
+                  synchronousInputId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Insert into stores_raw.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Insert into stores_raw.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Insert into stores_raw.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\No region, describe"
+              componentClassID="Microsoft.DerivedColumn"
+              contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+              name="No region, describe"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Load staging table\No region, describe.Inputs[Derived Column Input]"
+                  description="Input to the Derived Column Transformation"
+                  name="Derived Column Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\No region, describe.Inputs[Derived Column Input].Columns[line]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="1000"
+                      cachedName="line"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\No region, describe.Outputs[Derived Column Output]"
+                  description="Default Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  name="Derived Column Output"
+                  synchronousInputId="Package\Load staging table\No region, describe.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[batch_id]"
+                      dataType="i8"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[batch_id]"
+                      name="batch_id"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">@[$Project::BatchId]</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">@[$Project::BatchId]</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[package_name]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="200"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[package_name]"
+                      name="package_name"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,200,1252)(@[System::PackageName])</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,200,1252)(@[System::PackageName])</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[component]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="200"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[component]"
+                      name="component"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,200,1252)("Check region")</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,200,1252)("Check region")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[error_code]"
+                      dataType="i4"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[error_code]"
+                      name="error_code"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">3001</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">3001</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[raw_row]"
+                      dataType="wstr"
+                      errorRowDisposition="FailComponent"
+                      length="4000"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[raw_row]"
+                      name="raw_row"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_WSTR,4000)(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]})</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_WSTR,4000)([line])</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[error_description]"
+                      dataType="wstr"
+                      errorRowDisposition="FailComponent"
+                      length="1000"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[error_description]"
+                      name="error_description"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_WSTR,1000)("region is empty")</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_WSTR,1000)("region is empty")</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\No region, describe.Outputs[Derived Column Error Output]"
+                  description="Error Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Derived Column Error Output"
+                  synchronousInputId="Package\Load staging table\No region, describe.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\No region, describe.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\No region, describe.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\No region, keep"
+              componentClassID="Microsoft.OLEDBDestination"
+              contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4"
+              description="OLE DB Destination"
+              name="No region, keep"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out."
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the name of the database object used to open a rowset."
+                  name="OpenRowset">[audit].[failed_rows]</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the variable that contains the name of the database object used to open a rowset."
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  description="The SQL command to be executed."
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the column code page to use when code page information is unavailable from the data source."
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Forces the use of the DefaultCodePage property value when describing character data."
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the mode used to access the database."
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on."
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on."
+                  name="FastLoadKeepNulls">false</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies options to be used with fast load.  Applies only if fast load is turned on."
+                  name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on."
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Load staging table\No region, keep.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[RetailMart]"
+                  connectionManagerRefId="Package.ConnectionManagers[RetailMart]"
+                  description="The OLE DB runtime connection used to access the database."
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE DB Destination Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].Columns[batch_id]"
+                      cachedDataType="i8"
+                      cachedName="batch_id"
+                      externalMetadataColumnId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[batch_id]" />
+                    <inputColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].Columns[package_name]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="package_name"
+                      externalMetadataColumnId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[package_name]"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[package_name]" />
+                    <inputColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].Columns[component]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="component"
+                      externalMetadataColumnId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[component]"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[component]" />
+                    <inputColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].Columns[error_code]"
+                      cachedDataType="i4"
+                      cachedName="error_code"
+                      externalMetadataColumnId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_code]"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[error_code]" />
+                    <inputColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].Columns[raw_row]"
+                      cachedDataType="wstr"
+                      cachedLength="4000"
+                      cachedName="raw_row"
+                      externalMetadataColumnId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[raw_row]"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[raw_row]" />
+                    <inputColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].Columns[error_description]"
+                      cachedDataType="wstr"
+                      cachedLength="1000"
+                      cachedName="error_description"
+                      externalMetadataColumnId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_description]"
+                      lineageId="Package\Load staging table\No region, describe.Outputs[Derived Column Output].Columns[error_description]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[failed_row_sk]"
+                      dataType="i8"
+                      name="failed_row_sk" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                      dataType="i8"
+                      name="batch_id" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[package_name]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="package_name" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[component]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="component" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_code]"
+                      dataType="i4"
+                      name="error_code" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_column]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="error_column" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[raw_row]"
+                      dataType="wstr"
+                      length="4000"
+                      name="raw_row" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_description]"
+                      dataType="wstr"
+                      length="1000"
+                      name="error_description" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input].ExternalColumns[created_at]"
+                      dataType="dbTimeStamp2"
+                      name="created_at"
+                      scale="3" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\No region, keep.Outputs[OLE DB Destination Error Output]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE DB Destination Error Output"
+                  synchronousInputId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\No region, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\No region, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\No region, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\No region, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Split into columns"
+              componentClassID="Microsoft.DerivedColumn"
+              contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+              name="Split into columns"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Split into columns.Inputs[Derived Column Input]"
+                  description="Input to the Derived Column Transformation"
+                  name="Derived Column Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Split into columns.Inputs[Derived Column Input].Columns[line]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="1000"
+                      cachedName="line"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Split into columns.Outputs[Derived Column Output]"
+                  description="Default Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  name="Derived Column Output"
+                  synchronousInputId="Package\Load staging table\Split into columns.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_code]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="50"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_code]"
+                      name="store_code"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,50,1252)(SUBSTRING(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]},1,6))</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,50,1252)(SUBSTRING([line],1,6))</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_name]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="200"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[store_name]"
+                      name="store_name"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,200,1252)(SUBSTRING(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]},7,40))</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,200,1252)(SUBSTRING([line],7,40))</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[region]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="100"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[region]"
+                      name="region"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,100,1252)(SUBSTRING(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]},47,12))</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,100,1252)(SUBSTRING([line],47,12))</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[country]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="50"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[country]"
+                      name="country"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,50,1252)(SUBSTRING(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]},59,3))</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,50,1252)(SUBSTRING([line],59,3))</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[open_date_raw]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="50"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Output].Columns[open_date_raw]"
+                      name="open_date_raw"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,50,1252)(SUBSTRING(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]},62,10))</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,50,1252)(SUBSTRING([line],62,10))</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Split into columns.Outputs[Derived Column Error Output]"
+                  description="Error Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Derived Column Error Output"
+                  synchronousInputId="Package\Load staging table\Split into columns.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Split into columns.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Split into columns.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Split into columns.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Stores file"
+              componentClassID="Microsoft.FlatFileSource"
+              contactInfo="Flat File Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;1"
+              description="Flat File Source"
+              localeId="1033"
+              name="Stores file"
+              usesDispositions="true"
+              version="1">
+              <properties>
+                <property
+                  dataType="System.Boolean"
+                  description="Specifies whether zero-length columns are treated as null."
+                  name="RetainNulls">false</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the name of an output column containing the file name. If no name is specified, no output column containing the file name will be generated."
+                  name="FileNameColumnName"></property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Load staging table\Stores file.Connections[FlatFileConnection]"
+                  connectionManagerID="Package.ConnectionManagers[Stores file]"
+                  connectionManagerRefId="Package.ConnectionManagers[Stores file]"
+                  name="FlatFileConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Stores file.Outputs[Flat File Source Output]"
+                  name="Flat File Source Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]"
+                      codePage="1252"
+                      dataType="str"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="RedirectRow"
+                      externalMetadataColumnId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].ExternalColumns[line]"
+                      length="1000"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]"
+                      name="line"
+                      truncationRowDisposition="RedirectRow">
+                      <properties>
+                        <property
+                          dataType="System.Boolean"
+                          description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                          name="FastParse">false</property>
+                        <property
+                          dataType="System.Boolean"
+                          description="Indicates whether the data is in binary format."
+                          name="UseBinaryFormat">false</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].ExternalColumns[line]"
+                      codePage="1252"
+                      dataType="str"
+                      length="1000"
+                      name="line" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\Load staging table\Stores file.Outputs[Flat File Source Error Output]"
+                  isErrorOut="true"
+                  name="Flat File Source Error Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Stores file.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                      codePage="1252"
+                      dataType="text"
+                      description="Flat File Source Error Output Column"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                      name="Flat File Source Error Output Column" />
+                    <outputColumn
+                      refId="Package\Load staging table\Stores file.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Stores file.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Wrong length, describe"
+              componentClassID="Microsoft.DerivedColumn"
+              contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+              name="Wrong length, describe"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Wrong length, describe.Inputs[Derived Column Input]"
+                  description="Input to the Derived Column Transformation"
+                  name="Derived Column Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Inputs[Derived Column Input].Columns[line]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="1000"
+                      cachedName="line"
+                      lineageId="Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output]"
+                  description="Default Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  name="Derived Column Output"
+                  synchronousInputId="Package\Load staging table\Wrong length, describe.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[batch_id]"
+                      dataType="i8"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[batch_id]"
+                      name="batch_id"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">@[$Project::BatchId]</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">@[$Project::BatchId]</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[package_name]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="200"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[package_name]"
+                      name="package_name"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,200,1252)(@[System::PackageName])</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,200,1252)(@[System::PackageName])</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[component]"
+                      codePage="1252"
+                      dataType="str"
+                      errorRowDisposition="FailComponent"
+                      length="200"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[component]"
+                      name="component"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_STR,200,1252)("Check line length")</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_STR,200,1252)("Check line length")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[error_code]"
+                      dataType="i4"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[error_code]"
+                      name="error_code"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">1001</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">1001</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[raw_row]"
+                      dataType="wstr"
+                      errorRowDisposition="FailComponent"
+                      length="4000"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[raw_row]"
+                      name="raw_row"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_WSTR,4000)(#{Package\Load staging table\Stores file.Outputs[Flat File Source Output].Columns[line]})</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_WSTR,4000)([line])</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[error_description]"
+                      dataType="wstr"
+                      errorRowDisposition="FailComponent"
+                      length="1000"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[error_description]"
+                      name="error_description"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="Expression">(DT_WSTR,1000)("line length is not 71")</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          name="FriendlyExpression">(DT_WSTR,1000)("line length is not 71")</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Error Output]"
+                  description="Error Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Derived Column Error Output"
+                  synchronousInputId="Package\Load staging table\Wrong length, describe.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Load staging table\Wrong length, keep"
+              componentClassID="Microsoft.OLEDBDestination"
+              contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4"
+              description="OLE DB Destination"
+              name="Wrong length, keep"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out."
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the name of the database object used to open a rowset."
+                  name="OpenRowset">[audit].[failed_rows]</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the variable that contains the name of the database object used to open a rowset."
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  description="The SQL command to be executed."
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the column code page to use when code page information is unavailable from the data source."
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Forces the use of the DefaultCodePage property value when describing character data."
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the mode used to access the database."
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on."
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on."
+                  name="FastLoadKeepNulls">false</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies options to be used with fast load.  Applies only if fast load is turned on."
+                  name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on."
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Load staging table\Wrong length, keep.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[RetailMart]"
+                  connectionManagerRefId="Package.ConnectionManagers[RetailMart]"
+                  description="The OLE DB runtime connection used to access the database."
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE DB Destination Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].Columns[batch_id]"
+                      cachedDataType="i8"
+                      cachedName="batch_id"
+                      externalMetadataColumnId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[batch_id]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].Columns[package_name]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="package_name"
+                      externalMetadataColumnId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[package_name]"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[package_name]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].Columns[component]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="200"
+                      cachedName="component"
+                      externalMetadataColumnId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[component]"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[component]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].Columns[error_code]"
+                      cachedDataType="i4"
+                      cachedName="error_code"
+                      externalMetadataColumnId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_code]"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[error_code]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].Columns[raw_row]"
+                      cachedDataType="wstr"
+                      cachedLength="4000"
+                      cachedName="raw_row"
+                      externalMetadataColumnId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[raw_row]"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[raw_row]" />
+                    <inputColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].Columns[error_description]"
+                      cachedDataType="wstr"
+                      cachedLength="1000"
+                      cachedName="error_description"
+                      externalMetadataColumnId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_description]"
+                      lineageId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output].Columns[error_description]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[failed_row_sk]"
+                      dataType="i8"
+                      name="failed_row_sk" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                      dataType="i8"
+                      name="batch_id" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[package_name]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="package_name" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[component]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="component" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_code]"
+                      dataType="i4"
+                      name="error_code" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_column]"
+                      codePage="1252"
+                      dataType="str"
+                      length="200"
+                      name="error_column" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[raw_row]"
+                      dataType="wstr"
+                      length="4000"
+                      name="raw_row" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[error_description]"
+                      dataType="wstr"
+                      length="1000"
+                      name="error_description" />
+                    <externalMetadataColumn
+                      refId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input].ExternalColumns[created_at]"
+                      dataType="dbTimeStamp2"
+                      name="created_at"
+                      scale="3" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Load staging table\Wrong length, keep.Outputs[OLE DB Destination Error Output]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE DB Destination Error Output"
+                  synchronousInputId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Wrong length, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Load staging table\Wrong length, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Load staging table\Wrong length, keep.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\Load staging table.Paths[Conditional Split Default Output]"
+              endId="Package\Load staging table\Split into columns.Inputs[Derived Column Input]"
+              name="Conditional Split Default Output"
+              startId="Package\Load staging table\Check line length.Outputs[Conditional Split Default Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Conditional Split Default Output1]"
+              endId="Package\Load staging table\Add batch and file.Inputs[Derived Column Input]"
+              name="Conditional Split Default Output"
+              startId="Package\Load staging table\Check region.Outputs[Conditional Split Default Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Derived Column Error Output]"
+              endId="Package\Load staging table\Bad value, describe.Inputs[Derived Column Input]"
+              name="Derived Column Error Output"
+              startId="Package\Load staging table\Clean and convert.Outputs[Derived Column Error Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Derived Column Output4]"
+              endId="Package\Load staging table\Bad value, keep.Inputs[OLE DB Destination Input]"
+              name="Derived Column Output"
+              startId="Package\Load staging table\Bad value, describe.Outputs[Derived Column Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Derived Column Output3]"
+              endId="Package\Load staging table\Wrong length, keep.Inputs[OLE DB Destination Input]"
+              name="Derived Column Output"
+              startId="Package\Load staging table\Wrong length, describe.Outputs[Derived Column Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Derived Column Output5]"
+              endId="Package\Load staging table\No region, keep.Inputs[OLE DB Destination Input]"
+              name="Derived Column Output"
+              startId="Package\Load staging table\No region, describe.Outputs[Derived Column Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Derived Column Output2]"
+              endId="Package\Load staging table\Insert into stores_raw.Inputs[OLE DB Destination Input]"
+              name="Derived Column Output"
+              startId="Package\Load staging table\Add batch and file.Outputs[Derived Column Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Derived Column Output1]"
+              endId="Package\Load staging table\Check region.Inputs[Conditional Split Input]"
+              name="Derived Column Output"
+              startId="Package\Load staging table\Clean and convert.Outputs[Derived Column Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Derived Column Output]"
+              endId="Package\Load staging table\Clean and convert.Inputs[Derived Column Input]"
+              name="Derived Column Output"
+              startId="Package\Load staging table\Split into columns.Outputs[Derived Column Output]" />
+            <path
+              refId="Package\Load staging table.Paths[Flat File Source Output]"
+              endId="Package\Load staging table\Check line length.Inputs[Conditional Split Input]"
+              name="Flat File Source Output"
+              startId="Package\Load staging table\Stores file.Outputs[Flat File Source Output]" />
+            <path
+              refId="Package\Load staging table.Paths[No region]"
+              endId="Package\Load staging table\No region, describe.Inputs[Derived Column Input]"
+              name="No region"
+              startId="Package\Load staging table\Check region.Outputs[No region]" />
+            <path
+              refId="Package\Load staging table.Paths[Wrong length]"
+              endId="Package\Load staging table\Wrong length, describe.Inputs[Derived Column Input]"
+              name="Wrong length"
+              startId="Package\Load staging table\Check line length.Outputs[Wrong length]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Start batch"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{5436EC73-C9D7-49F0-9876-942075B0EC8E}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Start batch"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC audit.sp_start_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadStores'"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{C01DD692-0DBF-413A-ABAF-BE5F17C2C820}"
+          SQLTask:SqlStatementSource="EXEC audit.sp_start_batch @batch_id=0, @package_name='LoadStores'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
       </DTS:ObjectData>
     </DTS:Executable>
   </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{C6EF3ECD-BC1C-4301-AC59-8C0E9C901513\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{C6EF3ECD-BC1C-4301-AC59-8C0E9C901513}"
+      DTS:From="Package\Start batch"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{C6EF3ECD-BC1C-4301-AC59-8C0E9C901513}"
+      DTS:To="Package\Load staging table" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{C80579D4-EB20-45A1-A8AB-64F078D324BC\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{C80579D4-EB20-45A1-A8AB-64F078D324BC}"
+      DTS:From="Package\Load staging table"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{C80579D4-EB20-45A1-A8AB-64F078D324BC}"
+      DTS:To="Package\Close batch" />
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{D5BF13E6-7B69-407D-93ED-9E1C20999BD1}"
+      DTS:EventID="0"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{39AE2AFC-BD71-4E47-87F2-6D2D826B7764}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\Close batch as failed"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{244BC3EB-5BB4-44C6-9BA1-8F52E4C70591}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Close batch as failed">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"EXEC audit.sp_end_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadStores', @status='FAILED'"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{C01DD692-0DBF-413A-ABAF-BE5F17C2C820}"
+              SQLTask:SqlStatementSource="EXEC audit.sp_end_batch @batch_id=0, @package_name='LoadStores', @status='FAILED'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
 </DTS:Executable>
