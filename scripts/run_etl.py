@@ -29,7 +29,7 @@ def run_all(batch_id: int | None = None, landing: str = "data/landing/") -> list
     batch_id = batch_id or int(time.time())
     results: list[dict] = []
     for name in PACKAGES:
-        package_path = ROOT / "ssis" / "packages" / f"{name}.dtsx"
+        package_path = ROOT / "ssis_runtime" / "packages" / f"{name}.dtsx"
         result = execute_package(package_path, {"BatchId": batch_id, "LandingPath": landing})
         results.append(result.to_dict())
         print(

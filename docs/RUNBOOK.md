@@ -3,13 +3,14 @@
 ## Failure triage
 
 ### 1. Package exit codes
-Every package is run through the dtexec-compatible CLI, which returns
-`0` on success and `1` on failure (matching `dtexec`). The JSON result includes
+On Windows, `ssis/run_real_ssis.ps1 -Step Run` runs the packages with `dtexec`; for the scheduled job, look at
+the execution report in the SSIS catalog. The commands below are for the Python test harness, which also returns
+`0` on success and `1` on failure. The JSON result includes
 `status`, `error`, per-package `rows_read` / `rows_inserted` / `rows_rejected`
 and `duration_ms`.
 
 ```bash
-python -m ssis_runtime.cli /PACKAGE ssis/packages/LoadSalesCsv.dtsx /SET BatchId=7
+python -m ssis_runtime.cli /PACKAGE ssis_runtime/packages/LoadSalesCsv.dtsx /SET BatchId=7
 # {"package": "LoadSalesCsv", "status": "FAILED", "exit_code": 1, ...}
 ```
 
@@ -60,8 +61,8 @@ Re-run one package against an existing batch (the fact load is idempotent on
 `txn_id`, so replays never duplicate):
 
 ```bash
-python -m ssis_runtime.cli /PACKAGE ssis/packages/LoadStores.dtsx /SET BatchId=20240603000000
-python -m ssis_runtime.cli /PACKAGE ssis/packages/LoadFactSales.dtsx /SET BatchId=20240603000000
+python -m ssis_runtime.cli /PACKAGE ssis_runtime/packages/LoadStores.dtsx /SET BatchId=20240603000000
+python -m ssis_runtime.cli /PACKAGE ssis_runtime/packages/LoadFactSales.dtsx /SET BatchId=20240603000000
 ```
 
 Or call a procedure directly:

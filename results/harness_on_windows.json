@@ -1,0 +1,98 @@
+{
+  "batch_id": 20240603000000,
+  "packages": [
+    {
+      "package": "LoadStores",
+      "batch_id": 20240603000000,
+      "status": "SUCCESS",
+      "rows_read": 203,
+      "rows_inserted": 200,
+      "rows_updated": 0,
+      "rows_rejected": 3,
+      "duration_ms": 453,
+      "error": null,
+      "detail": {
+        "variables": {
+          "BatchId": 20240603000000,
+          "LandingPath": "data/landing/"
+        }
+      },
+      "exit_code": 0
+    },
+    {
+      "package": "LoadSalesCsv",
+      "batch_id": 20240603000000,
+      "status": "SUCCESS",
+      "rows_read": 720000,
+      "rows_inserted": 717120,
+      "rows_updated": 0,
+      "rows_rejected": 2880,
+      "duration_ms": 777386,
+      "error": null,
+      "detail": {
+        "variables": {
+          "BatchId": 20240603000000,
+          "LandingPath": "data/landing/",
+          "CurrentFile": "C:\\w\\repo\\data\\landing\\sales_20240503.csv"
+        }
+      },
+      "exit_code": 0
+    },
+    {
+      "package": "LoadProductsRest",
+      "batch_id": 20240603000000,
+      "status": "SUCCESS",
+      "rows_read": 5120,
+      "rows_inserted": 5120,
+      "rows_updated": 0,
+      "rows_rejected": 0,
+      "duration_ms": 2907,
+      "error": null,
+      "detail": {
+        "variables": {
+          "BatchId": 20240603000000,
+          "LandingPath": "data/landing/",
+          "ProductApiUrl": "http://127.0.0.1:8099",
+          "UseLiveApi": "False"
+        }
+      },
+      "exit_code": 0
+    },
+    {
+      "package": "LoadDimensions",
+      "batch_id": 20240603000000,
+      "status": "SUCCESS",
+      "rows_read": 0,
+      "rows_inserted": 5320,
+      "rows_updated": 120,
+      "rows_rejected": 0,
+      "duration_ms": 4629,
+      "error": null,
+      "detail": {
+        "variables": {
+          "BatchId": 20240603000000,
+          "LandingPath": "data/landing/"
+        }
+      },
+      "exit_code": 0
+    },
+    {
+      "package": "LoadFactSales",
+      "batch_id": 20240603000000,
+      "status": "SUCCESS",
+      "rows_read": 0,
+      "rows_inserted": 1431365,
+      "rows_updated": 0,
+      "rows_rejected": 0,
+      "duration_ms": 27107,
+      "error": null,
+      "detail": {
+        "variables": {
+          "BatchId": 20240603000000,
+          "LandingPath": "data/landing/"
+        }
+      },
+      "exit_code": 0
+    }
+  ]
+}

@@ -54,6 +54,9 @@
           { "name": "valid_to", "dataType": "dateTime", "sourceColumn": "valid_to", "displayFolder": "SCD2" },
           { "name": "is_current", "dataType": "boolean", "sourceColumn": "is_current", "displayFolder": "SCD2" }
         ],
+        "measures": [
+          {"name": "Active SKU Count", "expression": "CALCULATE(DISTINCTCOUNT('dim_product'[sku]), 'dim_product'[is_current] = TRUE(), 'dim_product'[product_sk] <> -1)", "formatString": "#,0", "displayFolder": "Product"}
+        ],
         "partitions": [
           {
             "name": "dim_product",
@@ -115,6 +118,17 @@
           { "name": "channel", "dataType": "string", "sourceColumn": "channel", "displayFolder": "Transaction" },
           { "name": "batch_id", "dataType": "int64", "sourceColumn": "batch_id", "isHidden": true, "displayFolder": "Keys" }
         ],
+        "measures": [
+          {"name": "Net Sales", "expression": "SUMX('fact_sales', 'fact_sales'[net_amount])", "formatString": "#,0.00", "displayFolder": "Sales"},
+          {"name": "Gross Sales", "expression": "SUMX('fact_sales', 'fact_sales'[gross_amount])", "formatString": "#,0.00", "displayFolder": "Sales"},
+          {"name": "Discount %", "expression": "DIVIDE([Gross Sales] - [Net Sales], [Gross Sales])", "formatString": "0.00%", "displayFolder": "Sales"},
+          {"name": "Units Sold", "expression": "SUMX('fact_sales', 'fact_sales'[qty])", "formatString": "#,0", "displayFolder": "Sales"},
+          {"name": "Avg Order Value", "expression": "DIVIDE([Net Sales], DISTINCTCOUNT('fact_sales'[txn_id]))", "formatString": "#,0.00", "displayFolder": "Sales"},
+          {"name": "Net Sales LY", "expression": "IF(HASONEVALUE('dim_date'[year]), CALCULATE([Net Sales], SAMEPERIODLASTYEAR('dim_date'[full_date])))", "formatString": "#,0.00", "displayFolder": "Time Intelligence"},
+          {"name": "Net Sales YoY %", "expression": "IF(NOT ISBLANK([Net Sales LY]), DIVIDE([Net Sales] - [Net Sales LY], [Net Sales LY]))", "formatString": "0.00%", "displayFolder": "Time Intelligence"},
+          {"name": "Net Sales MTD", "expression": "CALCULATE([Net Sales], DATESMTD(LASTNONBLANK('dim_date'[full_date], [Net Sales])))", "formatString": "#,0.00", "displayFolder": "Time Intelligence"},
+          {"name": "Avg Net Per Unit", "expression": "DIVIDE([Net Sales], [Units Sold])", "formatString": "#,0.00", "displayFolder": "Sales", "isHidden": true}
+        ],
         "partitions": [
           {
             "name": "fact_sales",
@@ -140,6 +154,11 @@
           { "name": "store_sk", "dataType": "int64", "sourceColumn": "store_sk", "isHidden": true, "displayFolder": "Keys" },
           { "name": "on_hand_qty", "dataType": "int64", "sourceColumn": "on_hand_qty", "displayFolder": "Inventory" },
           { "name": "is_stockout", "dataType": "boolean", "sourceColumn": "is_stockout", "displayFolder": "Inventory" }
+        ],
+        "measures": [
+          {"name": "Stockout Days", "expression": "CALCULATE(DISTINCTCOUNT('fact_inventory_snapshot'[date_key]), 'fact_inventory_snapshot'[is_stockout] = TRUE())", "formatString": "#,0", "displayFolder": "Inventory"},
+          {"name": "Stockout Rate %", "expression": "DIVIDE(CALCULATE(COUNTROWS('fact_inventory_snapshot'), 'fact_inventory_snapshot'[is_stockout] = TRUE()), COUNTROWS('fact_inventory_snapshot'))", "formatString": "0.00%", "displayFolder": "Inventory"},
+          {"name": "Lost Sales Estimate", "expression": "SUMX(VALUES('dim_product'[product_sk]), CALCULATE(COUNTROWS('fact_inventory_snapshot'), 'fact_inventory_snapshot'[is_stockout] = TRUE()) * [Avg Net Per Unit])", "formatString": "#,0.00", "displayFolder": "Inventory"}
         ],
         "partitions": [
           {
@@ -168,6 +187,10 @@
           { "name": "rows_inserted", "dataType": "int64", "sourceColumn": "rows_inserted", "displayFolder": "Measures" },
           { "name": "rows_rejected", "dataType": "int64", "sourceColumn": "rows_rejected", "displayFolder": "Measures" },
           { "name": "duration_ms", "dataType": "int64", "sourceColumn": "duration_ms", "displayFolder": "Measures" }
+        ],
+        "measures": [
+          {"name": "Rejected Row Rate %", "expression": "DIVIDE(SUMX('audit_load_health', 'audit_load_health'[rows_rejected]), SUMX('audit_load_health', 'audit_load_health'[rows_read]))", "formatString": "0.00%", "displayFolder": "Load Health"},
+          {"name": "Load Success Rate %", "expression": "DIVIDE(COUNTROWS(FILTER('audit_load_health', 'audit_load_health'[status] = \"SUCCESS\")), COUNTROWS('audit_load_health'))", "formatString": "0.00%", "displayFolder": "Load Health"}
         ],
         "partitions": [
           {

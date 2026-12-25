@@ -36,7 +36,7 @@ def _run_full_load() -> tuple[list[dict], int]:
     results = []
     for name in PACKAGES:
         result = execute_package(
-            ROOT / "ssis" / "packages" / f"{name}.dtsx",
+            ROOT / "ssis_runtime" / "packages" / f"{name}.dtsx",
             {"BatchId": BATCH_ID, "LandingPath": "data/landing/"},
         )
         results.append(result.to_dict())
@@ -96,7 +96,7 @@ def collect() -> dict:
 
     _, warm_ms = _time(
         lambda: execute_package(
-            ROOT / "ssis" / "packages" / "LoadFactSales.dtsx",
+            ROOT / "ssis_runtime" / "packages" / "LoadFactSales.dtsx",
             {"BatchId": BATCH_ID, "LandingPath": "data/landing/"},
         )
     )

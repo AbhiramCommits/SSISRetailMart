@@ -37,7 +37,7 @@
           "variables": {
             "BatchId": 20240603000000,
             "LandingPath": "data/landing/",
-            "CurrentFile": "/Users/abhiramkasireddi/SSISRetailMart/data/landing/sales_20240503.csv"
+            "CurrentFile": "data/landing/sales_20240503.csv"
           }
         },
         "exit_code": 0,

@@ -1,0 +1,290 @@
+{
+  "everything": {
+    "Net Sales": {
+      "dax": 1692895443.6335,
+      "sql": 1692895443.6335,
+      "same": true
+    },
+    "Gross Sales": {
+      "dax": 1798934075.03,
+      "sql": 1798934075.03,
+      "same": true
+    },
+    "Discount %": {
+      "dax": 0.05894525700989433,
+      "sql": 0.0589,
+      "same": true
+    },
+    "Units Sold": {
+      "dax": 3946371,
+      "sql": 3946371.0,
+      "same": true
+    },
+    "Avg Order Value": {
+      "dax": 2360.6864173827253,
+      "sql": 2360.6864,
+      "same": true
+    },
+    "Net Sales LY": {
+      "dax": null,
+      "sql": null,
+      "same": true
+    },
+    "Net Sales YoY %": {
+      "dax": null,
+      "sql": null,
+      "same": true
+    },
+    "Net Sales MTD": {
+      "dax": 55930336.514,
+      "sql": 55930336.514,
+      "same": true
+    },
+    "Stockout Days": {
+      "dax": 90,
+      "sql": 90.0,
+      "same": true
+    },
+    "Stockout Rate %": {
+      "dax": 0.061890527760082324,
+      "sql": 0.0619,
+      "same": true
+    },
+    "Lost Sales Estimate": {
+      "dax": 18864215.47318582,
+      "sql": 18864215.4731,
+      "same": true
+    },
+    "Active SKU Count": {
+      "dax": 5000,
+      "sql": 5000.0,
+      "same": true
+    },
+    "Rejected Row Rate %": {
+      "dax": 0.00397478089072041,
+      "sql": 0.004,
+      "same": true
+    },
+    "Load Success Rate %": {
+      "dax": 1,
+      "sql": 1.0,
+      "same": true
+    }
+  },
+  "one month": {
+    "Net Sales": {
+      "dax": 395452723.6725,
+      "sql": 395452723.6725,
+      "same": true
+    },
+    "Gross Sales": {
+      "dax": 420278384.84,
+      "sql": 420278384.84,
+      "same": true
+    },
+    "Discount %": {
+      "dax": 0.05906956451484197,
+      "sql": 0.0591,
+      "same": true
+    },
+    "Units Sold": {
+      "dax": 921325,
+      "sql": 921325.0,
+      "same": true
+    },
+    "Avg Order Value": {
+      "dax": 2363.338614413009,
+      "sql": 2363.3386,
+      "same": true
+    },
+    "Net Sales LY": {
+      "dax": null,
+      "sql": null,
+      "same": true
+    },
+    "Net Sales YoY %": {
+      "dax": null,
+      "sql": null,
+      "same": true
+    },
+    "Net Sales MTD": {
+      "dax": 395452723.6725,
+      "sql": 395452723.6725,
+      "same": true
+    },
+    "Stockout Days": {
+      "dax": 21,
+      "sql": 21.0,
+      "same": true
+    },
+    "Stockout Rate %": {
+      "dax": 0.06251012631642114,
+      "sql": 0.0625,
+      "same": true
+    },
+    "Lost Sales Estimate": {
+      "dax": 4435957.848798618,
+      "sql": 4435957.8488,
+      "same": true
+    },
+    "Active SKU Count": {
+      "dax": 5000,
+      "sql": 5000.0,
+      "same": true
+    },
+    "Rejected Row Rate %": {
+      "dax": 0.00397478089072041,
+      "sql": 0.004,
+      "same": true
+    },
+    "Load Success Rate %": {
+      "dax": 1,
+      "sql": 1.0,
+      "same": true
+    }
+  },
+  "one region": {
+    "Net Sales": {
+      "dax": 280257851.9515,
+      "sql": 280257851.9515,
+      "same": true
+    },
+    "Gross Sales": {
+      "dax": 297813861.19,
+      "sql": 297813861.19,
+      "same": true
+    },
+    "Discount %": {
+      "dax": 0.05894960418682317,
+      "sql": 0.0589,
+      "same": true
+    },
+    "Units Sold": {
+      "dax": 652607,
+      "sql": 652607.0,
+      "same": true
+    },
+    "Avg Order Value": {
+      "dax": 2364.2670509410405,
+      "sql": 2364.2671,
+      "same": true
+    },
+    "Net Sales LY": {
+      "dax": null,
+      "sql": null,
+      "same": true
+    },
+    "Net Sales YoY %": {
+      "dax": null,
+      "sql": null,
+      "same": true
+    },
+    "Net Sales MTD": {
+      "dax": 9030346.0235,
+      "sql": 9030346.0235,
+      "same": true
+    },
+    "Stockout Days": {
+      "dax": 90,
+      "sql": 90.0,
+      "same": true
+    },
+    "Stockout Rate %": {
+      "dax": 0.06135842090555749,
+      "sql": 0.0614,
+      "same": true
+    },
+    "Lost Sales Estimate": {
+      "dax": 3065524.4896975444,
+      "sql": 3065524.4898,
+      "same": true
+    },
+    "Active SKU Count": {
+      "dax": 5000,
+      "sql": 5000.0,
+      "same": true
+    },
+    "Rejected Row Rate %": {
+      "dax": 0.00397478089072041,
+      "sql": 0.004,
+      "same": true
+    },
+    "Load Success Rate %": {
+      "dax": 1,
+      "sql": 1.0,
+      "same": true
+    }
+  },
+  "one year": {
+    "Net Sales": {
+      "dax": 1692895443.6335,
+      "sql": 1692895443.6335,
+      "same": true
+    },
+    "Gross Sales": {
+      "dax": 1798934075.03,
+      "sql": 1798934075.03,
+      "same": true
+    },
+    "Discount %": {
+      "dax": 0.05894525700989433,
+      "sql": 0.0589,
+      "same": true
+    },
+    "Units Sold": {
+      "dax": 3946371,
+      "sql": 3946371.0,
+      "same": true
+    },
+    "Avg Order Value": {
+      "dax": 2360.6864173827253,
+      "sql": 2360.6864,
+      "same": true
+    },
+    "Net Sales LY": {
+      "dax": null,
+      "sql": null,
+      "same": true
+    },
+    "Net Sales YoY %": {
+      "dax": null,
+      "sql": null,
+      "same": true
+    },
+    "Net Sales MTD": {
+      "dax": 55930336.514,
+      "sql": 55930336.514,
+      "same": true
+    },
+    "Stockout Days": {
+      "dax": 90,
+      "sql": 90.0,
+      "same": true
+    },
+    "Stockout Rate %": {
+      "dax": 0.061890527760082324,
+      "sql": 0.0619,
+      "same": true
+    },
+    "Lost Sales Estimate": {
+      "dax": 18864215.47318582,
+      "sql": 18864215.4731,
+      "same": true
+    },
+    "Active SKU Count": {
+      "dax": 5000,
+      "sql": 5000.0,
+      "same": true
+    },
+    "Rejected Row Rate %": {
+      "dax": 0.00397478089072041,
+      "sql": 0.004,
+      "same": true
+    },
+    "Load Success Rate %": {
+      "dax": 1,
+      "sql": 1.0,
+      "same": true
+    }
+  }
+}

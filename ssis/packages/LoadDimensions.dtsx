@@ -1,39 +1,171 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0"?>
 <DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
-  DTS:refId="Package" DTS:ExecutableType="Microsoft.Package" DTS:ObjectName="LoadDimensions">
-  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
-  <DTS:Property DTS:Name="Description">Call the SCD1 store proc and SCD2 product proc via Execute SQL Tasks.</DTS:Property>
-
-  <DTS:PackageParameters>
-    <DTS:PackageParameter DTS:ObjectName="BatchId" DTS:DataType="8">
-      <DTS:Property DTS:Name="Value">0</DTS:Property>
-    </DTS:PackageParameter>
-  </DTS:PackageParameters>
-
-  <DTS:Variables />
+  DTS:refId="Package"
+  DTS:CreationDate="12/25/2026 7:30:18 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="build"
+  DTS:CreatorName="RetailMart"
+  DTS:Description="Store dimension (Type 1), then product dimension (Type 2)"
+  DTS:DTSID="{B0A4F6C4-4043-4C90-94D1-EC8F0C5999DB}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="LoadDimensions"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{329A4955-13F6-41A5-A829-44A7AE39DB75}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
-    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[RetailMart]"
-      DTS:CreationName="OLEDB" DTS:ObjectName="RetailMart">
-      <DTS:Property DTS:Name="ConnectionString">RetailMart</DTS:Property>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[RetailMart]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{5F95C6C0-D410-475A-B9C1-3EF60917D989}"
+      DTS:ObjectName="RetailMart">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[$Project::WarehouseConnection]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=RetailMart;Provider=MSOLEDBSQL;Integrated Security=SSPI;" />
+      </DTS:ObjectData>
     </DTS:ConnectionManager>
   </DTS:ConnectionManagers>
-
+  <DTS:Variables />
   <DTS:Executables>
-    <DTS:Executable DTS:refId="Package\Load Store Dimension"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:ObjectName="Load Store Dimension">
-      <DTS:Property DTS:Name="Connection">RetailMart</DTS:Property>
-      <DTS:Property DTS:Name="SqlStatement">EXEC dw.sp_load_dim_store @batch_id = @[User::BatchId]</DTS:Property>
+    <DTS:Executable
+      DTS:refId="Package\Close batch"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{DC562134-1149-4BAB-9BE4-EDF879E373DC}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Close batch"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC audit.sp_end_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadDimensions', @status='SUCCESS'"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{5F95C6C0-D410-475A-B9C1-3EF60917D989}"
+          SQLTask:SqlStatementSource="EXEC audit.sp_end_batch @batch_id=0, @package_name='LoadDimensions', @status='SUCCESS'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
     </DTS:Executable>
-    <DTS:Executable DTS:refId="Package\Load Product Dimension SCD2"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:ObjectName="Load Product Dimension SCD2">
-      <DTS:Property DTS:Name="Connection">RetailMart</DTS:Property>
-      <DTS:Property DTS:Name="SqlStatement">EXEC dw.sp_load_dim_product_scd2 @batch_id = @[User::BatchId]</DTS:Property>
+    <DTS:Executable
+      DTS:refId="Package\sp_load_dim_product_scd2"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{3B13E4BE-5354-4BA4-B2F3-210C4FB604D7}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="sp_load_dim_product_scd2"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC dw.sp_load_dim_product_scd2 @batch_id=" + (DT_WSTR,20)@[$Project::BatchId]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{5F95C6C0-D410-475A-B9C1-3EF60917D989}"
+          SQLTask:SqlStatementSource="EXEC dw.sp_load_dim_product_scd2 @batch_id=0" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\sp_load_dim_store"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{85A9206F-8F5C-4F23-AA11-37AE5F87DD8E}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="sp_load_dim_store"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC dw.sp_load_dim_store @batch_id=" + (DT_WSTR,20)@[$Project::BatchId]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{5F95C6C0-D410-475A-B9C1-3EF60917D989}"
+          SQLTask:SqlStatementSource="EXEC dw.sp_load_dim_store @batch_id=0" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Start batch"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{1C570A84-A510-46C5-9C83-569DE093952A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Start batch"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC audit.sp_start_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadDimensions'"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{5F95C6C0-D410-475A-B9C1-3EF60917D989}"
+          SQLTask:SqlStatementSource="EXEC audit.sp_start_batch @batch_id=0, @package_name='LoadDimensions'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
     </DTS:Executable>
   </DTS:Executables>
-
   <DTS:PrecedenceConstraints>
-    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[pc1]"
-      DTS:From="Package\Load Store Dimension" DTS:To="Package\Load Product Dimension SCD2"
-      DTS:EvaluationOperation="Constraint" DTS:Value="1" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{3471D792-206F-435E-879F-50627DD6AAB8\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{3471D792-206F-435E-879F-50627DD6AAB8}"
+      DTS:From="Package\sp_load_dim_store"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{3471D792-206F-435E-879F-50627DD6AAB8}"
+      DTS:To="Package\sp_load_dim_product_scd2" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{4EE2F9CD-582D-4F14-9F1F-D77F4C3055F7\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{4EE2F9CD-582D-4F14-9F1F-D77F4C3055F7}"
+      DTS:From="Package\Start batch"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{4EE2F9CD-582D-4F14-9F1F-D77F4C3055F7}"
+      DTS:To="Package\sp_load_dim_store" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{B0A06BBF-9062-4867-BC10-46E4C2B26092\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{B0A06BBF-9062-4867-BC10-46E4C2B26092}"
+      DTS:From="Package\sp_load_dim_product_scd2"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{B0A06BBF-9062-4867-BC10-46E4C2B26092}"
+      DTS:To="Package\Close batch" />
   </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{EAA751E4-3D3C-4570-9FD6-073F4F003C70}"
+      DTS:EventID="0"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{14DAF2AD-8331-44A8-A39F-5AF4F6EAE91C}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\Close batch as failed"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{AD550899-BD14-4851-A6A1-E88D0A00948B}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Close batch as failed">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"EXEC audit.sp_end_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadDimensions', @status='FAILED'"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{5F95C6C0-D410-475A-B9C1-3EF60917D989}"
+              SQLTask:SqlStatementSource="EXEC audit.sp_end_batch @batch_id=0, @package_name='LoadDimensions', @status='FAILED'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
 </DTS:Executable>

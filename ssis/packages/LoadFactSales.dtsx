@@ -1,55 +1,221 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0"?>
 <DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
-  DTS:refId="Package" DTS:ExecutableType="Microsoft.Package" DTS:ObjectName="LoadFactSales">
-  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
-  <DTS:Property DTS:Name="Description">Incremental fact load, inventory snapshot, row-count and checksum audit.</DTS:Property>
-
-  <DTS:PackageParameters>
-    <DTS:PackageParameter DTS:ObjectName="BatchId" DTS:DataType="8">
-      <DTS:Property DTS:Name="Value">0</DTS:Property>
-    </DTS:PackageParameter>
-  </DTS:PackageParameters>
-
-  <DTS:Variables />
+  DTS:refId="Package"
+  DTS:CreationDate="12/25/2026 7:30:18 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="build"
+  DTS:CreatorName="RetailMart"
+  DTS:Description="New sales into the fact table, inventory snapshot, then row counts and checksums"
+  DTS:DTSID="{4663DCF2-3CA1-4A7E-ADDA-BC133C8DF92C}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="LoadFactSales"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{8A4A99ED-FC2F-4CCF-94BA-EEC1C1FE958E}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
-    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[RetailMart]"
-      DTS:CreationName="OLEDB" DTS:ObjectName="RetailMart">
-      <DTS:Property DTS:Name="ConnectionString">RetailMart</DTS:Property>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[RetailMart]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{2594C861-EE93-485C-852E-5A799E8C5113}"
+      DTS:ObjectName="RetailMart">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[$Project::WarehouseConnection]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=RetailMart;Provider=MSOLEDBSQL;Integrated Security=SSPI;" />
+      </DTS:ObjectData>
     </DTS:ConnectionManager>
   </DTS:ConnectionManagers>
-
+  <DTS:Variables />
   <DTS:Executables>
-    <DTS:Executable DTS:refId="Package\Load Fact Sales"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:ObjectName="Load Fact Sales">
-      <DTS:Property DTS:Name="Connection">RetailMart</DTS:Property>
-      <DTS:Property DTS:Name="SqlStatement">EXEC dw.sp_load_fact_sales_incremental @batch_id = @[User::BatchId]</DTS:Property>
+    <DTS:Executable
+      DTS:refId="Package\Close batch"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{5C27833B-CC5D-4BE2-B8C2-92F0A4FE84CB}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Close batch"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC audit.sp_end_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadFactSales', @status='SUCCESS'"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{2594C861-EE93-485C-852E-5A799E8C5113}"
+          SQLTask:SqlStatementSource="EXEC audit.sp_end_batch @batch_id=0, @package_name='LoadFactSales', @status='SUCCESS'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
     </DTS:Executable>
-    <DTS:Executable DTS:refId="Package\Build Inventory Snapshot"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:ObjectName="Build Inventory Snapshot">
-      <DTS:Property DTS:Name="Connection">RetailMart</DTS:Property>
-      <DTS:Property DTS:Name="SqlStatement">EXEC dw.sp_build_inventory_snapshot @batch_id = @[User::BatchId]</DTS:Property>
+    <DTS:Executable
+      DTS:refId="Package\sp_build_inventory_snapshot"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{0FEF1783-0F9B-4074-BEB0-9C716AF78747}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="sp_build_inventory_snapshot"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC dw.sp_build_inventory_snapshot @batch_id=" + (DT_WSTR,20)@[$Project::BatchId]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{2594C861-EE93-485C-852E-5A799E8C5113}"
+          SQLTask:SqlStatementSource="EXEC dw.sp_build_inventory_snapshot @batch_id=0" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
     </DTS:Executable>
-    <DTS:Executable DTS:refId="Package\Record Row Counts"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:ObjectName="Record Row Counts">
-      <DTS:Property DTS:Name="Connection">RetailMart</DTS:Property>
-      <DTS:Property DTS:Name="SqlStatement">EXEC audit.sp_record_row_counts @batch_id = @[User::BatchId]</DTS:Property>
+    <DTS:Executable
+      DTS:refId="Package\sp_load_fact_sales_incremental"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{657DE61E-EB5A-4976-8665-E6C8C9A03DC9}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="sp_load_fact_sales_incremental"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC dw.sp_load_fact_sales_incremental @batch_id=" + (DT_WSTR,20)@[$Project::BatchId]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{2594C861-EE93-485C-852E-5A799E8C5113}"
+          SQLTask:SqlStatementSource="EXEC dw.sp_load_fact_sales_incremental @batch_id=0" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
     </DTS:Executable>
-    <DTS:Executable DTS:refId="Package\Record Checksums"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:ObjectName="Record Checksums">
-      <DTS:Property DTS:Name="Connection">RetailMart</DTS:Property>
-      <DTS:Property DTS:Name="SqlStatement">EXEC audit.sp_record_checksums @batch_id = @[User::BatchId]</DTS:Property>
+    <DTS:Executable
+      DTS:refId="Package\sp_record_checksums"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{BE7D4BC2-C67C-4854-9981-C07010E0D5A7}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="sp_record_checksums"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC audit.sp_record_checksums @batch_id=" + (DT_WSTR,20)@[$Project::BatchId]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{2594C861-EE93-485C-852E-5A799E8C5113}"
+          SQLTask:SqlStatementSource="EXEC audit.sp_record_checksums @batch_id=0" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\sp_record_row_counts"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{165B59A5-9DF3-4DF9-9909-8B215ACE7AA8}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="sp_record_row_counts"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC audit.sp_record_row_counts @batch_id=" + (DT_WSTR,20)@[$Project::BatchId]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{2594C861-EE93-485C-852E-5A799E8C5113}"
+          SQLTask:SqlStatementSource="EXEC audit.sp_record_row_counts @batch_id=0" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Start batch"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{5E74BC80-D225-4100-9ACB-9051B0BD6DBC}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Start batch"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC audit.sp_start_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadFactSales'"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{2594C861-EE93-485C-852E-5A799E8C5113}"
+          SQLTask:SqlStatementSource="EXEC audit.sp_start_batch @batch_id=0, @package_name='LoadFactSales'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
     </DTS:Executable>
   </DTS:Executables>
-
   <DTS:PrecedenceConstraints>
-    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[pc1]"
-      DTS:From="Package\Load Fact Sales" DTS:To="Package\Build Inventory Snapshot"
-      DTS:EvaluationOperation="Constraint" DTS:Value="1" />
-    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[pc2]"
-      DTS:From="Package\Build Inventory Snapshot" DTS:To="Package\Record Row Counts"
-      DTS:EvaluationOperation="Constraint" DTS:Value="1" />
-    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[pc3]"
-      DTS:From="Package\Record Row Counts" DTS:To="Package\Record Checksums"
-      DTS:EvaluationOperation="Constraint" DTS:Value="1" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{2195B83F-C242-44C0-B6C7-2147FDD0A40A\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{2195B83F-C242-44C0-B6C7-2147FDD0A40A}"
+      DTS:From="Package\sp_record_checksums"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{2195B83F-C242-44C0-B6C7-2147FDD0A40A}"
+      DTS:To="Package\Close batch" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{267CA3A7-CCE1-44B8-9794-EDE62FA17DDA\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{267CA3A7-CCE1-44B8-9794-EDE62FA17DDA}"
+      DTS:From="Package\sp_record_row_counts"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{267CA3A7-CCE1-44B8-9794-EDE62FA17DDA}"
+      DTS:To="Package\sp_record_checksums" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{2C3D2DC4-0E0F-448B-81E2-1E1E495CA7A8\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{2C3D2DC4-0E0F-448B-81E2-1E1E495CA7A8}"
+      DTS:From="Package\sp_build_inventory_snapshot"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{2C3D2DC4-0E0F-448B-81E2-1E1E495CA7A8}"
+      DTS:To="Package\sp_record_row_counts" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{5B2758EB-7D84-4124-A29E-FC130E2C3019\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{5B2758EB-7D84-4124-A29E-FC130E2C3019}"
+      DTS:From="Package\sp_load_fact_sales_incremental"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{5B2758EB-7D84-4124-A29E-FC130E2C3019}"
+      DTS:To="Package\sp_build_inventory_snapshot" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{A1532EF1-5AC4-4A9A-BBF9-62755068B98A\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{A1532EF1-5AC4-4A9A-BBF9-62755068B98A}"
+      DTS:From="Package\Start batch"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{A1532EF1-5AC4-4A9A-BBF9-62755068B98A}"
+      DTS:To="Package\sp_load_fact_sales_incremental" />
   </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{271B289C-95B6-47AC-BB12-E9D7C7C52CFE}"
+      DTS:EventID="0"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{4C2752D3-2E67-4C13-AA86-8D2A6CB811F5}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\Close batch as failed"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{CCAAD5C5-DBD8-4400-B4E6-9814FF514E89}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Close batch as failed">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"EXEC audit.sp_end_batch @batch_id=" + (DT_WSTR,20)@[$Project::BatchId] + ", @package_name='LoadFactSales', @status='FAILED'"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{2594C861-EE93-485C-852E-5A799E8C5113}"
+              SQLTask:SqlStatementSource="EXEC audit.sp_end_batch @batch_id=0, @package_name='LoadFactSales', @status='FAILED'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
 </DTS:Executable>

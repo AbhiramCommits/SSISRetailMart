@@ -1,5 +1,5 @@
 // RetailMart DAX measures (Tabular Model Definition Language).
-// Verified against real warehouse data by tests/test_dax_parity.py.
+// Same as the measures in model.bim. scripts/check_dax.py runs them in Analysis Services.
 
 table fact_sales
 
@@ -23,19 +23,19 @@ table fact_sales
         formatString: #,0.00
         displayFolder: Sales
 
-    measure 'Net Sales LY' = CALCULATE([Net Sales], SAMEPERIODLASTYEAR('dim_date'[full_date]))
+    measure 'Net Sales LY' = IF(HASONEVALUE('dim_date'[year]), CALCULATE([Net Sales], SAMEPERIODLASTYEAR('dim_date'[full_date])))
         formatString: #,0.00
         displayFolder: Time Intelligence
 
-    measure 'Net Sales YoY %' = DIVIDE([Net Sales] - [Net Sales LY], [Net Sales LY])
+    measure 'Net Sales YoY %' = IF(NOT ISBLANK([Net Sales LY]), DIVIDE([Net Sales] - [Net Sales LY], [Net Sales LY]))
         formatString: 0.00%
         displayFolder: Time Intelligence
 
-    measure 'Net Sales MTD' = TOTALMTD([Net Sales], 'dim_date'[full_date])
+    measure 'Net Sales MTD' = CALCULATE([Net Sales], DATESMTD(LASTNONBLANK('dim_date'[full_date], [Net Sales])))
         formatString: #,0.00
         displayFolder: Time Intelligence
 
-    measure 'Avg Net Per Unit' = DIVIDE(SUMX(RELATEDTABLE('fact_sales'), 'fact_sales'[net_amount]), SUMX(RELATEDTABLE('fact_sales'), 'fact_sales'[qty]))
+    measure 'Avg Net Per Unit' = DIVIDE([Net Sales], [Units Sold])
         formatString: #,0.00
         displayFolder: Sales
         isHidden: true
@@ -51,14 +51,14 @@ table fact_inventory_snapshot
         formatString: 0.00%
         displayFolder: Inventory
 
-    measure 'Lost Sales Estimate' = SUMX(FILTER('fact_inventory_snapshot', 'fact_inventory_snapshot'[is_stockout] = TRUE()), [Avg Net Per Unit])
+    measure 'Lost Sales Estimate' = SUMX(VALUES('dim_product'[product_sk]), CALCULATE(COUNTROWS('fact_inventory_snapshot'), 'fact_inventory_snapshot'[is_stockout] = TRUE()) * [Avg Net Per Unit])
         formatString: #,0.00
         displayFolder: Inventory
 
 
 table dim_product
 
-    measure 'Active SKU Count' = CALCULATE(DISTINCTCOUNT('dim_product'[sku]), 'dim_product'[is_current] = TRUE())
+    measure 'Active SKU Count' = CALCULATE(DISTINCTCOUNT('dim_product'[sku]), 'dim_product'[is_current] = TRUE(), 'dim_product'[product_sk] <> -1)
         formatString: #,0
         displayFolder: Product
 
